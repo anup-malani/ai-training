@@ -14,6 +14,19 @@ You're running this on your own personal laptop — the machine where you have a
 
 ---
 
+## Before you start
+
+Create a GitHub account if you don't have one. We'll lean on it starting Session 2.6 (when you build a corpus pipeline) and again in the bonus website-build session.
+
+1. Go to <https://github.com/signup>.
+2. Use any email you'll remember the password for.
+3. Pick a username — your real name or initials is fine; it doesn't have to be clever.
+4. Verify the email (GitHub sends a code).
+
+Two minutes. You won't need it today, but having it ready means Session 2.6 doesn't blocker on account-creation friction.
+
+---
+
 ## Practice task
 
 By the end of this session you will have:
