@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2.6: Track a corpus you can't read alone</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="session-2.6-track-a-corpus-you-cant-read-alone">Session 2.6:
+Track a corpus you can’t read alone</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/ai-training</code> and hand it this guide:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-6-guide.md (or wherever you saved it) and walk me through Session 2.6.
+I&#39;ve completed Sessions 2.1 through 2.5.</code></pre>
+<p>Posture: <strong>public, synthetic, or personal data only.</strong>
+Today’s corpus is public — comments on a regulations.gov docket, a
+folder of NBER abstracts, public consultation responses, court filings,
+anything published in volume. Nothing client-internal, even
+abstracted.</p>
+<hr />
+<h2 id="practice-task">Practice task</h2>
+<p>By the end of this session you will have, inside
+<code>~/ai-training/corpus/&lt;docket-slug&gt;/</code>:</p>
+<ol type="1">
+<li><code>pipeline/00-raw/</code> — 100+ public comments downloaded as
+individual files.</li>
+<li><code>pipeline/01-scored/scores.csv</code> — every comment scored
+1–5 on novelty and substance, with a one-sentence justification.</li>
+<li><code>pipeline/02-summarized/</code> — one-paragraph summaries for
+the items that scored 4–5 only.</li>
+<li><code>pipeline/03-fact-checked/</code> — the same summaries after
+two parallel sub-agent fact-checkers ran on each. Items where the two
+agents agreed are clean; items where they disagreed are flagged for your
+review.</li>
+<li><code>corpus-report.md</code> — a one-page synthesis of what the
+high-scoring comments collectively say.</li>
+</ol>
+<p>Five stages, one folder per stage, one report at the end. The
+pipeline is the artifact. Re-running on a different docket means
+swapping out <code>00-raw/</code> and pressing go.</p>
+<p>A production version of this is a daily 2 AM scan across eight NBER
+sections, scoring each new working paper 1–5, drafting threads only for
+the 4s and 5s, running two parallel fact-check agents on every drafted
+thread, and emailing the 5+ best out on Saturday at 6 AM in a format
+reviewable on a phone in 10 minutes. The corpus is ~30–60 papers per
+week. Without the pipeline, that’s a full afternoon of reading. With it,
+it’s a 10-minute mobile review.</p>
+<p>The pattern transfers cleanly. The piece you’re learning today is not
+“how to score NBER papers”; it’s the four-stage pipeline that turns “too
+much to read” into “five things worth reading, with confidence.”</p>
+<hr />
+<h2 id="why-score-before-draft">Why score before draft</h2>
+<p>The mistake people make on a 100-comment docket: they ask Claude to
+summarize all 100. Two hours and a lot of tokens later, they have 100
+summaries — most of which are noise, because most public comments on
+most dockets are noise. The summaries weren’t worth writing.</p>
+<p>The unlock: <strong>score first, draft second.</strong> Scoring a
+comment 1–5 with one sentence costs almost nothing. Drafting a real
+summary costs a lot more. By scoring everything and drafting only the
+high-scorers, you spend tokens where they earn return.</p>
+<p>Same logic at the next stage: <strong>fact-check the drafts you
+wrote</strong>, not the corpus. Two parallel fact-checkers on the 5–10
+high-scoring items is a 10-minute job. Fact-checking 100 noise items
+would be 5 hours and find almost nothing.</p>
+<p>The pipeline is the discipline. Each stage filters; each filter
+removes work from the next stage.</p>
+<hr />
+<h2 id="step-1-pick-the-docket-5-minutes">Step 1: Pick the docket (5
+minutes)</h2>
+<p>You need a public corpus with at least 100 items where the items are
+distinct and short enough to score individually. Good options:</p>
+<ul>
+<li><strong>regulations.gov docket</strong> — pick any rulemaking with
+100+ comments. The Federal Register notice tells you the docket ID; the
+comments are downloadable as individual files.</li>
+<li><strong>A GitHub issues list</strong> — open issues on a major repo
+(e.g. one of the popular ML libraries) is hundreds of items, public,
+downloadable via <code>gh issue list</code>.</li>
+<li><strong>A folder of NBER abstracts</strong> — the NBER working paper
+RSS feeds are public; one week of new papers is ~50–80 items.</li>
+<li><strong>Public consultation responses</strong> on a UK or EU
+government site — equivalent of regulations.gov.</li>
+</ul>
+<p>Pick one in or near your running domain. The exact corpus matters
+less than the size and structure.</p>
+<hr />
+<h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
+guide</h2>
+<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
+paste:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-6-guide.md (or wherever you saved it) and walk me through the Reference Sections.
+I&#39;ve picked &lt;docket-name&gt; as the corpus, with ~&lt;N&gt; items.</code></pre>
+<p>Claude takes over.</p>
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through the four-stage pipeline. Peer-tone.
+Two rules:</em></p>
+<ol type="1">
+<li><em>Don’t try to read the whole corpus into one prompt. The whole
+point of the pipeline is per-item scoring without loading everything
+into context. Use sub-agents or shell loops for the per-item
+work.</em></li>
+<li><em>The fact-check stage uses two genuinely-independent sub-agents,
+not one. The disagreement between them is the signal.</em></li>
+</ol>
+<p><em>Design: this session introduces sub-agents (the Task tool — fan
+out to parallel workers), the two-terminal / headless pattern
+(<code>claude -p</code> for non-interactive runs), and the
+score-then-draft pipeline shape. 2.7 builds on the parallel-agent
+pattern (formalized as dueling fact-checkers). 2.8 reuses this exact
+pipeline, scheduled.</em></p>
+<hr />
+<h2 id="confirm-the-setup">Confirm the setup</h2>
+<p><em>Before any pipeline work:</em></p>
+<ol type="1">
+<li><em>The user has a docket / corpus picked, and you both know roughly
+how many items it contains.</em></li>
+<li><em><code>/refresh</code> from Session 2.5 still works — Claude has
+read CLAUDE.md and MEMORY.md and knows what kind of project this
+is.</em></li>
+<li><em>The user has at least 4–5 GB of free disk and is on a stable
+connection. Downloading 100+ files is bandwidth-light but failure-prone
+if Wi-Fi drops mid-batch.</em></li>
+</ol>
+<hr />
+<h2 id="step-a-stage-0-raw-download-10-minutes">Step A — Stage 0, raw
+download (10 minutes)</h2>
+<p>The shape: every item from the corpus lands as a separate file in
+<code>corpus/&lt;docket-slug&gt;/pipeline/00-raw/</code>. One item per
+file, named with a stable ID (the comment ID, the issue number, the
+paper ID — whatever the source uses).</p>
+<p>In Claude:</p>
+<pre><code>Create the directory corpus/&lt;docket-slug&gt;/pipeline/00-raw/. Then download
+every public comment from &lt;docket URL or API endpoint&gt; as a separate
+.txt or .json file in that directory. Name each file by its native ID
+(e.g. EPA-HQ-OAR-2026-0014.txt). After download, write
+corpus/&lt;docket-slug&gt;/pipeline/00-raw/manifest.json listing every file with
+its size and a SHA-256 hash.</code></pre>
+<p><em>Claude: regulations.gov has a public API at api.regulations.gov;
+GitHub has the gh CLI; NBER has RSS. Pick the right transport for the
+corpus the user chose. Do NOT scrape the HTML site — use the API.
+Confirm with the user that the count of files in 00-raw/ matches the
+expected docket size.</em></p>
+<p>If a few items fail to download (network glitch, rate limit), retry;
+don’t move on with a half-corpus.</p>
+<hr />
+<h2 id="step-b-stage-1-score-everything-15-minutes">Step B — Stage 1,
+score everything (15 minutes)</h2>
+<p>This is the first place sub-agents pay for themselves. You don’t want
+to score 100 items sequentially in one Claude conversation — context
+fills up, the model’s calibration drifts. Instead, fan out.</p>
+<p>The shape: one sub-agent per ~10 items, each agent scores its batch,
+scores merge into one CSV.</p>
+<p>In Claude:</p>
+<pre><code>Read corpus/&lt;docket-slug&gt;/pipeline/00-raw/manifest.json. Split the items into
+batches of 10. For each batch, dispatch a sub-agent (Task tool, model: haiku
+for cost) with this prompt:
+
+  &quot;Read each of these public comment files. For each, score 1-5 on (a)
+   novelty (does it add something new or just restate prior comments?) and
+   (b) substance (is the argument concrete and supported, or vague?). For
+   each item, return: filename, novelty (1-5), substance (1-5), one-sentence
+   justification. Output as CSV rows.&quot;
+
+Collect all sub-agent outputs into a single CSV at
+corpus/&lt;docket-slug&gt;/pipeline/01-scored/scores.csv with columns:
+filename, novelty, substance, justification.
+
+Sort by (novelty + substance) descending. Show me the top 10 and the
+bottom 10 so I can sanity-check the calibration.</code></pre>
+<p><em>Claude: dispatch the sub-agents in parallel using the Task tool.
+Use a cheap model (haiku) for the scoring — 100 short scoring decisions
+don’t need full Opus. The user reviews the top/bottom sample to confirm
+the model’s calibration matches theirs. If the calibration is off,
+tighten the rubric in the sub-agent prompt and re-run.</em></p>
+<p>The “top 10 and bottom 10” sanity check is non-negotiable. If the
+bottom 10 contains items the user thinks are obviously substantive, the
+rubric needs work before any drafts are written.</p>
+<hr />
+<h2 id="step-c-stage-2-summarize-the-high-scorers-10-minutes">Step C —
+Stage 2, summarize the high-scorers (10 minutes)</h2>
+<p>Take items where (novelty + substance) ≥ 8 — typically 5–15 items out
+of 100.</p>
+<p>In Claude:</p>
+<pre><code>Read corpus/&lt;docket-slug&gt;/pipeline/01-scored/scores.csv. Filter to items
+with novelty + substance &gt;= 8. For each filtered item, read the raw
+comment from pipeline/00-raw/ and write a one-paragraph summary covering:
+the position taken, the strongest evidence cited, the implicit
+assumptions, and why this comment scored high. Save each as
+pipeline/02-summarized/&lt;filename&gt;.md.</code></pre>
+<p><em>Claude: this is the expensive stage in token cost; it’s also
+where the value sits. Write each summary carefully — these are the
+things the user will actually read.</em></p>
+<p>Read 3 of the summaries together with the user. They should feel
+substantive, not generic. If they read like wikipedia introductions, the
+summarizer prompt needs more specificity.</p>
+<hr />
+<h2 id="step-d-stage-3-parallel-fact-check-15-minutes">Step D — Stage 3,
+parallel fact-check (15 minutes)</h2>
+<p>This is the spine of the session. Two genuinely-independent
+sub-agents fact-check each summary, with explicit instructions to
+disagree where they can.</p>
+<p>In Claude:</p>
+<pre><code>For each .md file in corpus/&lt;docket-slug&gt;/pipeline/02-summarized/:
+
+  Dispatch two sub-agents IN PARALLEL with these distinct prompts.
+
+  Agent A (model: haiku, role: factual-error finder):
+    &quot;Read this summary and the underlying comment file at
+    pipeline/00-raw/&lt;filename&gt;. Find every factual claim in the summary
+    that&#39;s wrong, misattributed, or unsupported by the source. Be
+    aggressive — your job is to find errors, not to be balanced.&quot;
+
+  Agent B (model: haiku, role: missing-context finder):
+    &quot;Read this summary and the underlying comment file. Find every place
+    where the summary omits context that would change a careful reader&#39;s
+    interpretation, or overstates the comment&#39;s confidence. Be aggressive
+    — your job is to find what&#39;s missing, not to be balanced.&quot;
+
+  After both agents return, write
+  pipeline/03-fact-checked/&lt;filename&gt;.md containing:
+    - The original summary
+    - Agent A&#39;s findings
+    - Agent B&#39;s findings
+    - A confidence label: &quot;clean&quot; (both agents found nothing material),
+      &quot;agreed-issue&quot; (both agents flagged the same issue), or &quot;disputed&quot;
+      (only one agent flagged something).
+
+After the loop, give me a count: N clean, N agreed-issue, N disputed.</code></pre>
+<p><em>Claude: parallel matters. Sequential dispatch wastes the
+independence — the second agent can be subtly biased by the first’s
+output if they share context. The Task tool runs sub-agents in parallel
+by default. Use that.</em></p>
+<p>The output is rich. <em>Clean</em> items go to the report as-is.
+<em>Agreed-issue</em> items get the agreed correction folded in before
+the report. <em>Disputed</em> items get held — the user reviews them
+manually and decides.</p>
+<p>The two-fault-line preview here is direct: agent A is your
+hallucination defense; agent B is your underclaim/overclaim defense.
+Session 2.7 formalizes both into reusable skills.</p>
+<hr />
+<h2 id="step-e-synthesize-the-report-5-minutes">Step E — Synthesize the
+report (5 minutes)</h2>
+<p>In Claude:</p>
+<pre><code>Read every clean and agreed-issue summary in
+pipeline/03-fact-checked/. Synthesize a one-page corpus-report.md with:
+
+  - A two-sentence overall framing of what the high-scoring comments
+    collectively argue.
+  - 3-5 themes, each with the 1-2 strongest comments cited by filename.
+  - A &quot;minority view&quot; section for any high-scoring comment that cuts
+    against the majority.
+  - A &quot;disputed items, for human review&quot; footer listing the disputed
+    summaries by filename.
+
+Save to corpus/&lt;docket-slug&gt;/corpus-report.md.</code></pre>
+<p>Read it. The report should be the thing the user would have wanted at
+the start — a fluent summary of the substantive comments, footnoted to
+specific items, with disputes flagged rather than buried.</p>
+<hr />
+<h2 id="micro-skills-introduced">Micro-skills introduced</h2>
+<p><em>Name these out loud:</em></p>
+<ul>
+<li><strong>Score before draft.</strong> Cheap 1–5 scoring with a
+one-sentence justification, <em>then</em> expensive summaries on the
+high-scorers only. The score discipline is what makes the pipeline
+economical.</li>
+<li><strong>Pipeline folder pattern.</strong>
+<code>pipeline/00-raw → 01-scored → 02-summarized → 03-fact-checked</code>.
+Each stage has its own folder; downstream stages read from upstream
+folders only. Reproducibility, debuggability, restartability.</li>
+<li><strong>Sub-agents (the Task tool).</strong> Fan out per-item work.
+Cheaper model for cheaper subtasks (haiku for scoring; sonnet or opus
+for summarization). The parent session orchestrates; the sub-agents do
+the per-item work.</li>
+<li><strong>Parallel sub-agents for verification.</strong> Two
+independent agents with distinct rubrics, run in parallel, <em>explicit
+instructions to disagree</em>. Where they agree you have confidence;
+where they disagree you have a flag.</li>
+<li><strong>The two-terminal / headless pattern.</strong> When the
+pipeline is solid, you can run it as
+<code>claude -p "&lt;prompt referencing the pipeline&gt;"</code> from a
+second terminal — no interactive UI, just a job that runs and writes
+output. Session 2.8 schedules this; today, just notice the option.</li>
+<li><strong>Mobile-first review budget.</strong> Output should be
+readable on a phone in 10 minutes. The corpus-report’s structure
+(themes, minority, disputed) is built for that. Don’t make the user open
+a laptop to consume the result.</li>
+</ul>
+<hr />
+<h2 id="wrapping-up-session-2.6">Wrapping up Session 2.6</h2>
+<p><em>Three things to try this week:</em></p>
+<ol type="1">
+<li><strong>Run the pipeline on a second corpus.</strong> Different
+docket, different domain. Notice what breaks — usually the rubric needs
+tuning per corpus, but the four-stage shape doesn’t.</li>
+<li><strong>Watch for the disputed items.</strong> Over the week,
+manually review whatever lands in the disputed footer. Are the agents
+catching real ambiguities, or generating false positives? Tighten the
+prompts based on what you see.</li>
+<li><strong>Add a saved prompt.</strong>
+<code>prompts/corpus-pipeline.md</code> captures Steps A–E. By Session
+2.8 you’ll wire this as a slash command + scheduled job.</li>
+</ol>
+<p><strong>Feedback.</strong></p>
+<p>The user submits feedback at
+https://docs.google.com/forms/d/e/1FAIpQLSdJLxiyFT58MkkkGq3ZUvquelZcGvUkTIoVi5Zn-vUdLpZC2A/viewform.</p>
+<p><em>Claude: paste the URL into chat. The form mirrors the questions
+below. Collect answers conversationally first, then have the user click
+through and submit.</em></p>
+<ol type="1">
+<li>On a 1–5 scale, how useful did this session feel?</li>
+<li>Did the score-before-draft discipline feel like a real shift, or did
+it feel like extra structure for its own sake?</li>
+<li>The two-parallel-fact-checker pattern — was the disagreement signal
+actually useful? Did you end up reading any of the disputed items by
+hand?</li>
+<li>Of the 4-stage pipeline, which stage felt least convincing? Where
+would you push back?</li>
+<li>Did the corpus-report.md at the end feel like the artifact you
+wanted, or does it need a different shape?</li>
+<li>What confused you most this session?</li>
+<li>Anything you want covered in Session 2.7 that you didn’t see
+here?</li>
+</ol>
+<p><em>Tell the user:</em> “Your instructor uses these to tailor next
+week’s session.”</p>
+<hr />
+<h2 id="good-to-know">Good to know</h2>
+<p><strong>Sub-agents are not free.</strong> Each fan-out adds tokens.
+The discipline is to use a cheaper model for cheaper work — haiku for
+scoring, opus only for the synthesis report. Specify model per task;
+don’t let everything inherit the parent.</p>
+<p><strong>Parallelism breaks if you share state by accident.</strong>
+Two fact-check agents with distinct prompts but reading from the same
+scratch file are not independent. Each agent gets its own input file
+path; outputs go to distinct files; the parent does the merge.</p>
+<p><strong>100 items is the threshold.</strong> Below ~30 items, reading
+by hand is fine; the pipeline is overkill. Above 100, you can’t
+physically read everything; the pipeline pays for itself. In between,
+judgment.</p>
+<p><strong>The pipeline is recoverable mid-run.</strong> If the network
+drops at stage 2, the stage-1 scores are still on disk; resume from
+there. Stages reading from upstream folders means restartability is
+free.</p>
+<p><strong>Pipelines age well.</strong> A pipeline you build today and
+rerun in six months keeps working as long as the corpus source’s API
+doesn’t change. The <code>manifest.json</code> and the per-stage folders
+make it obvious what was last run when. This becomes the spine of the
+brief in 2.8.</p>
+</body>
+</html>

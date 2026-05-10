@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.1</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="session-1.1-setup-and-posture">Session 1.1: Setup and
+Posture</h1>
+<p>Welcome. This is a 10-week curriculum to get you working with Claude
+Code at the level you’ll need to be effective on CMS AI transformation.
+You’re not learning to code — you’re learning a workflow that turns
+“synthesize this, draft that, automate the other” from a multi-day chore
+into a one-session task. By Week 10 you should be able to ship a working
+tool that produces a recurring policy briefing on a topic of your
+choice.</p>
+<p>This session takes about 45 minutes. Setup is the first 20; the rest
+is posture, organization, and a short conversation so I can tailor the
+next nine sessions to what you actually need.</p>
+<p>You’re running this on your personal laptop — the one where you have
+administrative privileges and can install software freely. If you’re an
+HHS colleague awaiting a CMS-issued developer laptop, the same setup
+carries over once it arrives; the posture rules in Step 0 still apply
+until then. Step 0 covers it.</p>
+<hr />
+<h2 id="why-the-terminal">Why the Terminal</h2>
+<p>Most of the work in this curriculum happens in a terminal, not in
+Claude’s web UI or desktop app. Three reasons it’s worth the upfront
+friction:</p>
+<ol type="1">
+<li><strong>In-place file edits.</strong> Claude Code can read and
+modify the actual files on your machine — your memo drafts, your
+<code>.docx</code> outputs, your Python scripts. The web app can’t.</li>
+<li><strong>Hand-this-guide-to-Claude pattern.</strong> The rest of this
+session, and most sessions after, work by you opening a terminal session
+and saying “read the file at [path] and walk me through it.” That
+pattern only works when Claude has filesystem access.</li>
+<li><strong>Two-terminal workflow.</strong> Starting Session 1.3, you’ll
+run two <code>claude</code> sessions side-by-side in split panes — one
+drafting, one running headless jobs in the background. The web UI
+doesn’t do split panes.</li>
+</ol>
+<p>That’s the why. The rest is mechanics.</p>
+<hr />
+<h2 id="step-0-read-the-personal-laptop-policy">Step 0: Read the
+Personal-Laptop Policy</h2>
+<p>Before you install anything, read the file at
+<code>POLICY-personal-laptop.md</code> (in the same folder as this
+guide). It’s one page. The single rule: <strong>public and synthetic
+data only on this machine, until you have a developer
+laptop.</strong></p>
+<p>This is non-negotiable. The curriculum is built to be useful entirely
+on public sources — published NCDs and LCDs, Federal Register notices,
+regulations.gov dockets — plus synthetic examples for anything that
+would otherwise require an internal artifact. You’ll learn the
+<em>shape</em> of the work here. The <em>substance</em> of the work
+happens later, on the right machine.</p>
+<p>When you’ve read POLICY-personal-laptop.md and understood it, come
+back here.</p>
+<hr />
+<h2 id="step-1-install-wispr-flow-2-minutes">Step 1: Install Wispr Flow
+(2 minutes)</h2>
+<p>Voice input. Faster than typing, especially when you’re describing
+what you want while your hands are on the keyboard.</p>
+<ol type="1">
+<li>Open the <strong>App Store</strong> on your Mac (Cmd+Space → “App
+Store”)</li>
+<li>Search <strong>Wispr Flow</strong> and install</li>
+<li>Open it; grant Accessibility permissions when prompted</li>
+<li>Default hotkey: hold <strong>Fn</strong>. Hold, talk, release — your
+words appear at the cursor.</li>
+</ol>
+<p>Skip if already installed.</p>
+<hr />
+<h2 id="step-2-install-claude-code-cli-2-minutes">Step 2: Install Claude
+Code CLI (2 minutes)</h2>
+<p>In your terminal:</p>
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p>Close and reopen the terminal, then:</p>
+<pre><code>claude</code></pre>
+<p>It’ll open a browser to authenticate. Sign in with your personal
+Claude account (Pro or Max — both work; Max is worth it once you’re
+using this daily). Quick smoke test inside the session:</p>
+<pre><code>What files are in my home directory? Just a quick summary.</code></pre>
+<p><code>/exit</code> when done.</p>
+<p>Skip if <code>claude --version</code> already returns a version.</p>
+<hr />
+<h2 id="step-2.5-set-up-your-working-directory">Step 2.5: Set Up Your
+Working Directory</h2>
+<p>Make a single home for your Claude Code work <em>now</em>, before you
+hand Claude this guide. Doing this up front means every future session
+opens in the right folder by default, and the <code>CLAUDE.md</code>
+you’ll write later gets picked up automatically.</p>
+<pre><code>mkdir -p ~/cms-ai-training
+cd ~/cms-ai-training</code></pre>
+<p>The directory name is up to you — <code>cms-ai-training</code>
+matches the rest of this curriculum, but if you prefer something else
+(<code>claude-master</code>, <code>briefings</code>, anything), use
+that. Whatever you pick, be consistent: <code>cd</code> into it before
+every <code>claude</code> session.</p>
+<p><strong>Optional alias.</strong> If you’d rather skip the
+<code>cd</code> step every time, add a one-word shortcut to your shell.
+Name it whatever you want — <code>goclaude</code>,
+<code>briefings</code>, <code>cmsai</code>, anything you’ll
+remember:</p>
+<pre><code>echo &quot;alias goclaude=&#39;cd ~/cms-ai-training &amp;&amp; claude&#39;&quot; &gt;&gt; ~/.zshrc
+source ~/.zshrc</code></pre>
+<p>Now <code>goclaude</code> from any new terminal jumps you into the
+working directory and starts Claude in one step.</p>
+<hr />
+<h2 id="step-3-hand-claude-this-guide">Step 3: Hand Claude This
+Guide</h2>
+<p>The rest of this session runs through Claude. From inside
+<code>~/cms-ai-training</code> (or whatever you named your working
+directory), start <code>claude</code> and paste:</p>
+<pre><code>Read the file at [path to this guide] and walk me through the Reference Sections.
+I&#39;ve read POLICY-personal-laptop.md and acknowledge the public/synthetic-only rule.
+I&#39;ve installed Wispr Flow and Claude Code CLI, and I&#39;m running this from my working directory.</code></pre>
+<p>Claude takes over from here.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: the sections below are instructions for you. Walk the
+user through them in order. the user is a senior colleague of Anup’s at
+HHS, working on CMS AI transformation. The user is not a kid being
+scaffolded — write peer-to-peer, terse, no over-explanation. The user is
+an experienced policy professional who has not lived in a terminal
+day-to-day, so concepts that touch shell, file paths, or version control
+may be new; the workflow framing is not new.</em></p>
+<p><em>Hard rule throughout this entire 10-week curriculum: every
+example is either drawn from genuinely public sources (NCDs, LCDs,
+Federal Register, regulations.gov) or is explicitly synthetic. Never ask
+the user to paste real internal CMS material — not memos, not names, not
+initiatives. If the user volunteers something internal, redirect: “let’s
+abstract that one level — what’s the public-data analogue we can work
+with?” This rule is in POLICY-personal-laptop.md. Reinforce it whenever
+it’s relevant.</em></p>
+<p><em>Interaction rules:</em> - <em>the user knows the conceptual work.
+Don’t explain what an NCD is. Do explain what the cms-coverage MCP
+server is and what it does.</em> - <em>The user is likely on
+Terminal.app and has not customized their shell. Walk the user through
+any terminal upgrade.</em> - <em>If something fails, debug with the user
+directly — don’t hand off to a documentation page.</em></p>
+<hr />
+<h2 id="confirm-the-posture">Confirm the Posture</h2>
+<p><em>Before any setup work, confirm out loud that the user has read
+POLICY-personal-laptop.md and understands the public-and-synthetic-only
+rule. If the user hasn’t, pause and read it together now (it’s one page
+in the same folder as this guide). This is the load-bearing piece of the
+entire curriculum; don’t skip past it.</em></p>
+<p><em>Then ask one question to make sure it landed: “Quick check — if a
+colleague forwards you an internal pre-read this afternoon and you want
+to ask me to summarize it, what’s the right move?” Correct answer: don’t
+paste it. Wait until the developer laptop. The wrong answer doesn’t
+disqualify the user from continuing — but it tells you to spend an extra
+minute on the rule before moving on.</em></p>
+<hr />
+<h2 id="upgrade-your-terminal">Upgrade Your Terminal</h2>
+<p><em>Ask the user what terminal they use. If iTerm2 or Ghostty, skip
+and move on. If Terminal.app, recommend iTerm2 — the user mentioned
+iTerm2 by name in a prior conversation with Anup, so default to
+that.</em></p>
+<p>iTerm2 is a feature-richer Mac terminal than the built-in
+Terminal.app — it has profiles, better search, and split-pane support
+that the user will rely on starting Session 1.3.</p>
+<p>Install via Homebrew (Homebrew is the standard package manager for
+macOS — <code>brew install &lt;thing&gt;</code> is how most command-line
+tools get installed):</p>
+<pre><code>brew install --cask iterm2</code></pre>
+<p>(If Homebrew isn’t installed:
+<code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code>
+first.)</p>
+<p>Open iTerm2, set as default terminal (iTerm2 menu → Make iTerm2
+Default Term). Key shortcuts: <strong>Cmd+D</strong> vertical split,
+<strong>Cmd+Shift+D</strong> horizontal, <strong>Cmd+T</strong> new tab.
+The user will use the splits constantly starting Session 1.3.</p>
+<hr />
+<h2 id="install-the-cms-coverage-mcp-server">Install the cms-coverage
+MCP server</h2>
+<p><em>This is the only MCP server the user needs in Week 1. It queries
+public CMS Medicare coverage policy — NCDs, LCDs, Federal Register
+coverage decisions, contractor jurisdictions. Everything it returns is
+already public, so it’s safe on a personal laptop.</em></p>
+<p>In a terminal:</p>
+<pre><code>claude mcp add --scope user --transport http cms-coverage https://mcp.deepsense.ai/cms_coverage/mcp</code></pre>
+<p>This is the deepsense.ai-hosted MCP wrapper around the public CMS
+Coverage Database API. No authentication required. (Documented at <a
+href="https://docs.mcp.deepsense.ai/guides/cms_coverage.html"
+class="uri">https://docs.mcp.deepsense.ai/guides/cms_coverage.html</a>.)</p>
+<p>Verify it loaded:</p>
+<pre><code>claude
+&gt; /mcp</code></pre>
+<p>The user should see <code>cms-coverage</code> listed as connected.
+Try a quick test:</p>
+<pre><code>Use cms-coverage to search national coverage determinations for &quot;continuous glucose monitor&quot;. Just give me the top 3 hits with their NCD numbers and dates.</code></pre>
+<p>The point of the test: the user sees Claude calling a real CMS API
+and getting back real, public Medicare policy. That’s the foundation of
+half the workflows in this curriculum.</p>
+<p><em>Optional, defer if the user wants:</em> the <code>qmd</code> MCP
+server is useful once the user has a corpus of markdown notes to search
+across. The user doesn’t have that yet. Skip until Session 1.6 or
+later.</p>
+<hr />
+<h2 id="project-organization">Project Organization</h2>
+<p><em>Set up a single working directory for the curriculum.
+Personal-laptop posture means everything in this folder is public or
+synthetic — no exceptions.</em></p>
+<pre><code>mkdir -p ~/cms-ai-training
+cd ~/cms-ai-training</code></pre>
+<p>Create a <code>CLAUDE.md</code> at the root with the following
+content (Claude: write this file for the user, then have the user review
+and adjust):</p>
+<pre><code># CMS AI Transformation Training
+
+## Posture
+- Personal laptop. Public and synthetic data ONLY.
+- Never paste internal CMS material, real names, or non-public positions.
+- See POLICY-personal-laptop.md (or wherever it&#39;s stored).
+
+## Background
+- Working on CMS AI transformation at HHS.
+- Background in [the user fills in: policy, ops, engineering, etc.].
+- Comfortable with: [the user fills in].
+- New to: terminal-driven workflows, Claude Code, MCP servers.
+
+## Goals for this curriculum
+- Build a recurring leadership-ready policy briefing tool by Week 10.
+- Be able to synthesize a coverage policy from public NCDs/LCDs in one session.
+- Automate a weekly scan of new public CMS activity in a chosen specialty.
+
+## Tools available on this machine
+- cms-coverage MCP (public Medicare policy)
+- pandoc, markitdown, marker-pdf (document round-trip — installed Session 1.2)
+- Standard Python, Git
+
+## Working style
+- Peer-level technical explanation. No over-scaffolding.
+- Surface the why, not just the how.
+- When I propose something internal-sounding, redirect to a public/synthetic analogue.</code></pre>
+<p><em>Tell the user:</em> every time the user opens a
+<code>claude</code> session in <code>~/cms-ai-training</code>, Claude
+reads this file first. It’s how the assistant remembers who the user is
+and what the rules are.</p>
+<hr />
+<h2 id="brief-conversation">Brief Conversation</h2>
+<p><em>Run this as a real conversation, not a form. The point is to
+learn enough about the user to tailor Sessions 2-10. Keep it under 10
+minutes.</em></p>
+<p>Ask:</p>
+<ol type="1">
+<li>What’s their background — policy, ops, engineering, clinical, mixed?
+What does the user reach for first when handed a hard problem?</li>
+<li>What does a “good week” look like for the user on CMS AI
+transformation work? What’s the deliverable the user wishes was easier
+to produce?</li>
+<li>How comfortable is the user in a terminal? Has the user used Git?
+Has the user written Python or another scripting language, even
+casually?</li>
+<li>If they’re an HHS colleague, what’s the status on the CMS-issued
+developer laptop — applied, in process, weeks away, months away? This
+sets expectations for when the personal-laptop posture lifts. (For
+non-HHS readers, the personal-laptop posture is the steady state; the
+public-and-synthetic-only rule still keeps things clean.)</li>
+<li>What kinds of <em>public</em> CMS activity does the user most want
+to be able to track and synthesize? Coverage policy, regulatory
+rulemaking, state-level Medicaid waivers, MACPAC/MEDPAC reports? Pick
+one — that becomes the running example for the rest of the
+curriculum.</li>
+</ol>
+<p><em>Based on their answers, write a 3-bullet “Suggested Session 1.2
+Focus” at the bottom of the feedback file later. The tailoring matters —
+the curriculum is the same shape for everyone, but the public examples
+should hit closest to what the user will actually want to do.</em></p>
+<hr />
+<h2 id="examples-whats-possible-all-public-synthetic">Examples: What’s
+Possible (All Public / Synthetic)</h2>
+<p><em>Show the user a few concrete things the user could do today. Run
+one with the user — preferably tied to whatever public topic the user
+chose in question 5 above.</em></p>
+<p><strong>Synthesize a public coverage policy:</strong> &gt; “Use
+cms-coverage to find the most recent NCD on [public topic the user
+picked]. Read it. Give me a one-page synthesis: what’s covered, what’s
+excluded, what changed from the prior version, and what questions a
+reasonable person would have.”</p>
+<p><strong>Compare two public coverage decisions:</strong> &gt; “Pull
+NCDs X and Y. Lay out the differences in scope, evidence cited, and
+effective dates as a table.”</p>
+<p><strong>Read a Federal Register notice:</strong> &gt; “Fetch the
+Federal Register notice at [public URL]. Summarize: what’s the proposed
+rule, who does it affect, what’s the comment period, and what are the
+three substantive questions CMS is asking the public to weigh in
+on.”</p>
+<p><strong>Draft a hypothetical synthesis memo:</strong> &gt; “Imagine a
+senior leader has asked for a one-page memo on the public coverage
+posture for a class of cardiovascular monitoring devices. Use
+cms-coverage to gather material, then draft the memo. Make clear in the
+memo that this is a hypothetical synthesis exercise.”</p>
+<p><em>Pick one and run it together. The “wow” moment in Week 1 is when
+the user sees Claude pull real Medicare policy from a real API and turn
+it into something readable in 30 seconds.</em></p>
+<hr />
+<h2 id="wrapping-up-session-1.1">Wrapping Up Session 1.1</h2>
+<p><em>Three concrete things for the user to try this week. Tailor to
+their answers above. Defaults if you need them:</em></p>
+<ol type="1">
+<li>Run one cms-coverage query a day for five days, on five different
+public topics. Build the muscle memory of “ask Claude, get policy back,
+read it.”</li>
+<li>Update their CLAUDE.md as the user learns about themselves — what
+works, what doesn’t, what tone the user wants. Five minutes maintenance
+now saves an hour of re-explaining later.</li>
+<li>Read POLICY-personal-laptop.md once more before next session. Notice
+anything that felt unclear or that the user wants to push back on —
+bring it to Session 1.2.</li>
+</ol>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show the user the prefilled URL and have the user click Submit.
+If anything about prefill fails — wrong entry ID, encoding issue,
+anything — fall back to the <strong>bare form URL</strong> and have the
+user fill it out manually. The form is the only delivery channel; no
+email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p><a
+href="https://docs.google.com/forms/d/e/1FAIpQLSdhtAOFIWA5AfsujRwNNY-ZD0fAOQmhFeuoa9c2Ca_3g3b2xQ/viewform"
+class="uri">https://docs.google.com/forms/d/e/1FAIpQLSdhtAOFIWA5AfsujRwNNY-ZD0fAOQmhFeuoa9c2Ca_3g3b2xQ/viewform</a></p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLSdhtAOFIWA5AfsujRwNNY-ZD0fAOQmhFeuoa9c2Ca_3g3b2xQ/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.1376243223={NAME}&amp;entry.565468745={USEFULNESS_1_5}&amp;entry.742913963={POSTURE_RULE}&amp;entry.472729146={MCP_DEMO}&amp;entry.629414245={ITERM_COMFORT_1_5}&amp;entry.277214301={WORKFLOW_GOAL}&amp;entry.1403936650={DEV_LAPTOP_STATUS}&amp;entry.1260975051={CONFUSING}&amp;entry.956990155={NEXT_SESSION_WISH}&amp;entry.661371707={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.1376243223</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.565468745</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{POSTURE_RULE}</code></td>
+<td><code>entry.742913963</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Personal-laptop posture feedback</td>
+</tr>
+<tr>
+<td><code>{MCP_DEMO}</code></td>
+<td><code>entry.472729146</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>cms-coverage MCP demo reaction</td>
+</tr>
+<tr>
+<td><code>{ITERM_COMFORT_1_5}</code></td>
+<td><code>entry.629414245</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>iTerm2 comfort 1-5</td>
+</tr>
+<tr>
+<td><code>{WORKFLOW_GOAL}</code></td>
+<td><code>entry.277214301</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Most-wanted workflow by Week 10</td>
+</tr>
+<tr>
+<td><code>{DEV_LAPTOP_STATUS}</code></td>
+<td><code>entry.1403936650</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Developer laptop status</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.1260975051</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What confused you most</td>
+</tr>
+<tr>
+<td><code>{NEXT_SESSION_WISH}</code></td>
+<td><code>entry.956990155</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What to cover next session</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.661371707</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table>
+<p>The questions in the form mirror the conversational ones below — same
+content, structured submission:</p>
+<ol type="1">
+<li>On a 1–5 scale, how useful did this session feel?</li>
+<li>Did the personal-laptop posture rule land cleanly, or does any part
+of it feel impractical?</li>
+<li>The cms-coverage MCP demo — did it click? Or did the value feel
+theoretical?</li>
+<li>How comfortable are you in iTerm2 right now? 1 (foreign) to 5
+(second nature).</li>
+<li>Of the example workflows, which one do you most want to be able to
+do fluidly by Week 10?</li>
+<li>What’s the status on your developer laptop?</li>
+<li>What confused you most this session?</li>
+<li>Anything you want me to cover in Session 1.2 that you didn’t see
+here?</li>
+<li>(Free-text catch-all) Anything Anup should hear that the structured
+questions didn’t capture?</li>
+</ol>
+<hr />
+<h2 id="good-to-know">Good to Know</h2>
+<p><strong>Personal Claude account, not CMS.</strong> This curriculum
+runs entirely on a personal Claude subscription. No CMS auth, no
+commercial agreement. That’s intentional — see POLICY.</p>
+<p><strong>Pro vs Max.</strong> Pro ($20/mo) is fine for the early
+sessions. By Session 1.4 (sub-agents), Max ($100/mo) starts to pay for
+itself — agent fan-outs eat tokens.</p>
+<p><strong><code>/fast</code>.</strong> Type <code>/fast</code> in any
+session for faster Opus 4.6 output when full 4.7 is overkill.</p>
+<p><strong>When Claude is wrong about policy.</strong> Claude trained on
+a snapshot of public CMS material; the cms-coverage MCP is live. Always
+trust the MCP-returned text over Claude’s recollection. If they
+disagree, the MCP wins.</p>
+<p><strong>When in doubt about content posture, ask Anup.</strong> A
+30-second clarifying message is always cheaper than a misstep.</p>
+</body>
+</html>

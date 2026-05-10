@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2.4: Make a plot from a spreadsheet — and revise
+it</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1
+id="session-2.4-make-a-plot-from-a-spreadsheet-and-revise-it">Session
+2.4: Make a plot from a spreadsheet — and revise it</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/ai-training</code> and hand it this guide:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-4-guide.md (or wherever you saved it) and walk me through Session 2.4.
+I&#39;ve completed Sessions 2.1 through 2.3.</code></pre>
+<p>Posture: <strong>public, synthetic, or personal data only.</strong>
+Today’s data is FRED (Federal Reserve Economic Data) — public,
+downloadable, well-documented. If you’d rather use a different public
+dataset (Our World in Data, BLS, World Bank, a public survey),
+substitute freely; the workflow is the same.</p>
+<hr />
+<h2 id="practice-task">Practice task</h2>
+<p>By the end of this session you will have, inside
+<code>~/ai-training/exhibits/&lt;topic-slug&gt;/</code>:</p>
+<ol type="1">
+<li><code>data/raw.csv</code> — a public CSV pulled from FRED, with a
+known SHA-256 hash recorded in <code>data/manifest.txt</code>.</li>
+<li><code>make_plot.py</code> — a small matplotlib script Claude wrote
+with you that turns the CSV into a figure.</li>
+<li><code>figure-v1.png</code> — the first cut.</li>
+<li><code>figure-v2.png</code> — second cut, with NBER recession bars
+added.</li>
+<li><code>figure-v3.png</code> — third cut, with your style applied
+(palette, font, aspect ratio).</li>
+<li>Three new lines in <code>~/ai-training/MEMORY.md</code> capturing
+your figure preferences.</li>
+</ol>
+<p>Three figures, one script, one tagged dataset, three remembered
+preferences. The figures are the visible output; the memory entries and
+the script are what make the next plot 5 minutes instead of 45.</p>
+<p>A production version of this is a figures session that pulled survey
+response data from an Excel file and produced exhibits constrained by
+preferences from a previous session: 4:3 aspect ratio so two figures fit
+on a slide, Times New Roman 12pt black labels, no gridlines,
+single-select questions plotted as pie charts and multi-select as
+horizontal bar charts. The preferences had been written to MEMORY.md
+after a prior session, so the figures came out right on the first try —
+no re-explaining the house style. By the end of <em>this</em> session
+you’ll have written down enough of your own preferences that the next
+figure starts where this one ended.</p>
+<hr />
+<h2 id="why-iterate-explicitly-on-figures">Why iterate explicitly on
+figures</h2>
+<p>The trap in figure-making: you produce one chart that’s almost-right,
+eyeball it, ship it. Three chart sessions later you’ve spent four hours
+on chart aesthetics across three documents and no two figures look the
+same.</p>
+<p>The unlock is the same as Session 2.3’s memo iteration, applied to
+images:</p>
+<ol type="1">
+<li><strong>Versioned figures.</strong> <code>figure-v1.png</code>,
+<code>figure-v2.png</code>, <code>figure-v3.png</code>. The intermediate
+cuts are cheap — saving them is free; recovering one when v3 went wrong
+is invaluable.</li>
+<li><strong>A reusable script.</strong> <code>make_plot.py</code> takes
+the CSV and produces the figure in one command. Re-running with new data
+is one line.</li>
+<li><strong>Style as durable memory.</strong> Once you decide “4:3,
+Times New Roman 12pt, no gridlines, this palette,” that decision goes in
+MEMORY.md once. Every future plot starts there.</li>
+</ol>
+<p>The figure is the artifact. The script and the memory entries are
+what make the next figure cheap.</p>
+<hr />
+<h2 id="step-1-set-up-matplotlib-3-minutes">Step 1: Set up matplotlib (3
+minutes)</h2>
+<p>If matplotlib and pandas aren’t installed:</p>
+<pre><code>pip3 install --user pandas matplotlib</code></pre>
+<p>Verify:</p>
+<pre><code>python3 -c &quot;import pandas, matplotlib; print(pandas.__version__, matplotlib.__version__)&quot;</code></pre>
+<p>If <code>pip3 install --user</code> puts binaries somewhere not on
+PATH, that’s fine for libraries —
+<code>python3 -c "import pandas"</code> is the only check that
+matters.</p>
+<hr />
+<h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
+guide</h2>
+<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
+paste:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-4-guide.md (or wherever you saved it) and walk me through the Reference Sections.
+matplotlib and pandas are installed.</code></pre>
+<p>Claude takes over.</p>
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through pulling a CSV, verifying it,
+plotting it, and iterating. Peer-tone. Two rules:</em></p>
+<ol type="1">
+<li><em>Always verify the data before plotting. Hash the CSV, record row
+counts, check the date range. The “verify the data” step is
+non-negotiable — figures built on wrong data are worse than no
+figures.</em></li>
+<li><em>Write the script as a real file, not as one-shot Python in a
+Claude tool call. The script is part of the deliverable. Re-running has
+to be one command.</em></li>
+</ol>
+<p><em>Design: this session installs three habits — verify-then-plot,
+script-as-deliverable, preferences-to-MEMORY. Sessions 2.6 (corpus
+scoring) and 2.9 (PowerPoint deck) reuse the figures produced here. The
+4:3 default is set today specifically because 2.9 pairs two figures per
+slide.</em></p>
+<hr />
+<h2 id="confirm-the-setup">Confirm the setup</h2>
+<p><em>Before any data work:</em></p>
+<ol type="1">
+<li><em><code>python3 -c "import pandas, matplotlib"</code> runs
+cleanly.</em></li>
+<li><em><code>~/ai-training/MEMORY.md</code> exists. If it doesn’t,
+create it now with one section heading
+<code>## Figure preferences</code> and an empty body — you’ll write into
+it during Step E.</em></li>
+</ol>
+<hr />
+<h2 id="step-a-pull-the-data-5-minutes">Step A — Pull the data (5
+minutes)</h2>
+<p>The default dataset: U.S. unemployment rate, last 10 years, monthly,
+from FRED. Series ID <code>UNRATE</code>. Public, no auth, downloadable
+as CSV directly.</p>
+<p>In Claude:</p>
+<pre><code>Create the directory exhibits/unemployment-rate/data/. Download the FRED
+series UNRATE as CSV from
+https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE
+to exhibits/unemployment-rate/data/raw.csv. After downloading, record:
+
+  - SHA-256 hash of the file
+  - row count
+  - the first and last date in the file
+  - the column names
+
+to exhibits/unemployment-rate/data/manifest.txt.</code></pre>
+<p><em>Claude: use a shell tool to curl the URL, then a small Python
+snippet to compute the hash and read the date range. Don’t trust the
+file blindly — read the first 5 lines so the user can see the format.
+Confirm with the user that the data looks right (date column, value
+column) before moving on.</em></p>
+<p><em>If the user wants a different dataset (BLS unemployment by state,
+OWID life-expectancy, World Bank GDP, a public survey CSV), substitute.
+The pattern is identical.</em></p>
+<hr />
+<h2 id="step-b-write-make_plot.py-10-minutes">Step B — Write
+<code>make_plot.py</code> (10 minutes)</h2>
+<p>Build the script with the user, in
+<code>exhibits/unemployment-rate/make_plot.py</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>HERE <span class="op">=</span> Path(<span class="va">__file__</span>).parent</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load():</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pd.read_csv(HERE <span class="op">/</span> <span class="st">&quot;data&quot;</span> <span class="op">/</span> <span class="st">&quot;raw.csv&quot;</span>, parse_dates<span class="op">=</span>[<span class="dv">0</span>])</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    df.columns <span class="op">=</span> [<span class="st">&quot;date&quot;</span>, <span class="st">&quot;rate&quot;</span>]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_v1(df, out):</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    ax.plot(df[<span class="st">&quot;date&quot;</span>], df[<span class="st">&quot;rate&quot;</span>])</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">&quot;Date&quot;</span>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">&quot;Unemployment rate (%)&quot;</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="st">&quot;U.S. Unemployment Rate&quot;</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    fig.tight_layout()</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    fig.savefig(out, dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> load()</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    plot_v1(df, HERE <span class="op">/</span> <span class="st">&quot;figure-v1.png&quot;</span>)</span></code></pre></div>
+<p>Run:</p>
+<pre><code>python3 exhibits/unemployment-rate/make_plot.py
+open exhibits/unemployment-rate/figure-v1.png</code></pre>
+<p><em>Read the figure together. It’s serviceable but plain. Common
+things to notice: aspect ratio is wrong for slides, no recession
+context, default fonts and colors. Make a list of what to fix.</em></p>
+<hr />
+<h2 id="step-c-iterate-to-v2-recession-bars-10-minutes">Step C — Iterate
+to v2 (recession bars) (10 minutes)</h2>
+<p>NBER maintains the official U.S. recession dating. Public dates list
+at https://www.nber.org/research/business-cycle-dating. For the last 10
+years, the relevant recession is February 2020 → April 2020 (COVID).</p>
+<p>Add a <code>plot_v2</code> function:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>RECESSIONS <span class="op">=</span> [</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;2020-02-01&quot;</span>, <span class="st">&quot;2020-04-01&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_v2(df, out):</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(df[<span class="st">&quot;date&quot;</span>], df[<span class="st">&quot;rate&quot;</span>], color<span class="op">=</span><span class="st">&quot;#1f4e79&quot;</span>, linewidth<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start, end <span class="kw">in</span> RECESSIONS:</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), color<span class="op">=</span><span class="st">&quot;#cccccc&quot;</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">&quot;Date&quot;</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">&quot;Unemployment rate (%)&quot;</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="st">&quot;U.S. Unemployment Rate, with NBER recession shading&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    fig.tight_layout()</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    fig.savefig(out, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div>
+<p>Update the <code>__main__</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>plot_v2(df, HERE <span class="op">/</span> <span class="st">&quot;figure-v2.png&quot;</span>)</span></code></pre></div>
+<p>Re-run, open figure-v2.png. The grey band is the recession.</p>
+<p><em>Tell the user:</em> “The recession bar is one tiny annotation
+that turns ‘a line going up’ into ‘a line going up <em>because of a
+known event</em>.’ Most figures gain a lot from one piece of structural
+context.”</p>
+<hr />
+<h2 id="step-d-iterate-to-v3-style-15-minutes">Step D — Iterate to v3
+(style) (15 minutes)</h2>
+<p>Now the user picks their style. This is the part that matters for the
+rest of the curriculum: whatever the user decides today is what every
+future figure starts from.</p>
+<p>Walk them through three choices:</p>
+<ol type="1">
+<li><strong>Aspect ratio.</strong> Default <code>figsize=(8, 6)</code>
+is 4:3. That’s the right default for slide decks (two figures fit per
+slide). 16:9 fills a single full slide. 3:2 is good for memos. Pick one
+— 4:3 is the recommended default unless the user knows they want
+otherwise.</li>
+<li><strong>Font.</strong> Pick a serif (Times New Roman, Georgia) or
+sans-serif (Helvetica, Arial) and a size (11–14pt). Set with
+<code>plt.rcParams.update({"font.family": "Times New Roman", "font.size": 12})</code>
+at the top of the file.</li>
+<li><strong>Palette.</strong> Pick a small set — 1–4 colors that work
+together. The default <code>#1f4e79</code> (deep blue) is fine; if the
+user wants their own, set a list. Hex codes only; no named colors.</li>
+</ol>
+<p>Add <code>plot_v3</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;font.family&quot;</span>: <span class="st">&quot;Times New Roman&quot;</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;font.size&quot;</span>: <span class="dv">12</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;axes.spines.top&quot;</span>: <span class="va">False</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;axes.spines.right&quot;</span>: <span class="va">False</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;axes.grid&quot;</span>: <span class="va">False</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>PALETTE <span class="op">=</span> [<span class="st">&quot;#1f4e79&quot;</span>, <span class="st">&quot;#c00000&quot;</span>, <span class="st">&quot;#7f7f7f&quot;</span>]</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_v3(df, out):</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))  <span class="co"># 4:3</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    ax.plot(df[<span class="st">&quot;date&quot;</span>], df[<span class="st">&quot;rate&quot;</span>], color<span class="op">=</span>PALETTE[<span class="dv">0</span>], linewidth<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start, end <span class="kw">in</span> RECESSIONS:</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), color<span class="op">=</span>PALETTE[<span class="dv">2</span>], alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">&quot;Date&quot;</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">&quot;Unemployment rate (%)&quot;</span>)</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="st">&quot;U.S. Unemployment Rate&quot;</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    fig.tight_layout()</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    fig.savefig(out, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div>
+<p>Run, open. The figure should now look like a figure the user would
+put their name on.</p>
+<p><em>Iterate as needed. If the user wants the title removed, the
+y-axis to start at 0, the line thicker, the recession bar a different
+shade — do it. Each change is one line of Python; the user is steering,
+Claude is typing.</em></p>
+<hr />
+<h2 id="step-e-write-preferences-to-memory.md-5-minutes">Step E — Write
+preferences to MEMORY.md (5 minutes)</h2>
+<p>This is the durable part. Open <code>~/ai-training/MEMORY.md</code>
+and add — Claude writes, user reviews:</p>
+<pre><code>## Figure preferences
+
+- Aspect ratio: 4:3 (figsize=(8, 6)) by default. Two-figure slides fit at this size.
+  Override to 16:9 (figsize=(10, 5.625)) for full-slide solo figures, 3:2 for memos.
+- Font: Times New Roman 12pt. Black labels.
+- Palette: [&quot;#1f4e79&quot;, &quot;#c00000&quot;, &quot;#7f7f7f&quot;] (deep blue primary, red accent, grey for shading).
+- Spines: top + right removed. No gridlines.
+- Recession shading: NBER dates, grey at alpha 0.3.
+- DPI: 150 for saved PNGs.
+- Title: short, sentence case, ≤8 words.</code></pre>
+<p><em>Tell the user:</em> “Edit any of those to your taste. From now
+on, when we make a figure, I’ll read this section first. You’re not
+picking colors twice.”</p>
+<hr />
+<h2 id="micro-skills-introduced">Micro-skills introduced</h2>
+<p><em>Name these out loud:</em></p>
+<ul>
+<li><strong>Verify before plot.</strong> Hash, row count, date range,
+column names go in <code>manifest.txt</code>. A figure built on the
+wrong CSV is worse than no figure; the verify step is what makes you
+trust the result.</li>
+<li><strong>Script as deliverable.</strong> <code>make_plot.py</code> is
+real Python that re-runs in one command. Not one-shot tool-call code
+that disappears. Re-running with new data takes 5 seconds.</li>
+<li><strong>Versioned figures.</strong> <code>figure-v1.png</code>,
+<code>figure-v2.png</code>, <code>figure-v3.png</code> — same logic as
+the memo’s versioned drafts. Cheap to keep, expensive to lose.</li>
+<li><strong>Aspect ratio as a downstream decision.</strong> 4:3 is set
+so 2.9’s slides pair two figures cleanly. The figure’s destination
+drives its dimensions.</li>
+<li><strong>Style preferences live in MEMORY.md.</strong> Decisions
+about palette, fonts, layout get written down once. The next session
+reads them as durable context.</li>
+<li><strong><code>exhibits/</code> as a canonical folder.</strong>
+Distinct from exploratory work. Anything ready to ship into a memo or
+deck lives here. Other tools (the deck builder in 2.9) will look
+here.</li>
+</ul>
+<hr />
+<h2 id="wrapping-up-session-2.4">Wrapping up Session 2.4</h2>
+<p><em>Three things to try this week:</em></p>
+<ol type="1">
+<li><strong>Make one more figure.</strong> Pick a different FRED series
+(CPI, S&amp;P 500, your favorite) or any public CSV (BLS, OWID, World
+Bank). Reuse <code>make_plot.py</code> as a starting point. Notice how
+much faster v1 lands now that style preferences exist.</li>
+<li><strong>Refine the MEMORY.md preferences.</strong> Edit them after
+seeing the second figure. The first version is rarely the final
+one.</li>
+<li><strong>Build a figure for a real (public) topic in your
+domain.</strong> If your running example is regulatory filings, find a
+chart someone else has published, pull the underlying public data, and
+rebuild it in your style. Notice what they got right and what you’d
+change.</li>
+</ol>
+<p><strong>Feedback.</strong></p>
+<p>The user submits feedback at
+https://docs.google.com/forms/d/e/1FAIpQLSfBc9jULaJzQWTtAM8dKVCS51JIupf7SVybxCVitWp9aCreyg/viewform.</p>
+<p><em>Claude: paste the URL into chat. The form mirrors the questions
+below. Collect answers conversationally first, then have the user click
+through and submit.</em></p>
+<ol type="1">
+<li>On a 1–5 scale, how useful did this session feel?</li>
+<li>The verify-before-plot step — natural, or does it feel like ceremony
+for a CSV you just downloaded?</li>
+<li>The script-as-deliverable pattern — does it change how you think
+about plotting, or did it feel like extra typing?</li>
+<li>Did writing preferences to MEMORY.md feel like a real handoff to
+future-you, or did it feel like documentation theater?</li>
+<li>Which of the three iteration steps (recession bars, style) added the
+most value to the figure?</li>
+<li>What confused you most this session?</li>
+<li>Anything you want covered in Session 2.5 that you didn’t see
+here?</li>
+</ol>
+<p><em>Tell the user:</em> “Your instructor uses these to tailor next
+week’s session.”</p>
+<hr />
+<h2 id="good-to-know">Good to know</h2>
+<p><strong>Most figures don’t need fancy charting libraries.</strong>
+Matplotlib does 90% of what people use plotly, seaborn, and ggplot for.
+Don’t reach for a heavier library until you’ve hit a wall with
+matplotlib’s defaults plus <code>rcParams</code>.</p>
+<p><strong><code>tight_layout()</code> solves most layout
+issues.</strong> Labels cut off, titles overlapping, weird whitespace —
+<code>fig.tight_layout()</code> before <code>savefig</code> fixes most
+of it. Reach for <code>bbox_inches="tight"</code> in
+<code>savefig</code> if <code>tight_layout</code> isn’t enough.</p>
+<p><strong>The data should never be regenerated by hand.</strong> Once
+<code>data/raw.csv</code> is downloaded and hashed, treat it as
+immutable. If the data changes, write
+<code>data/raw-2026-05-15.csv</code> and update the manifest. Editing
+CSVs by hand is the most common source of figure errors that pass review
+and embarrass you later.</p>
+<p><strong>Pandas is overkill for tiny data and exactly right for
+everything else.</strong> A 100-row CSV could be parsed with
+<code>csv.reader</code>. Don’t bother — <code>pd.read_csv</code> is the
+same line of code and stays right when the data grows.</p>
+<p><strong>Excel files work too.</strong>
+<code>pd.read_excel(path, sheet_name=...)</code> reads
+<code>.xlsx</code> directly. For <code>.xlsx</code> files with structure
+that matters (multi-sheet, merged cells, Exhibit Two on Sheet 3),
+<code>openpyxl</code> lets you treat the workbook as data rather than
+copy values manually. Treat the spreadsheet as a source, not a
+manual-copy target.</p>
+</body>
+</html>

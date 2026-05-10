@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.4</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1
+id="session-1.4-sub-agents-model-selection-and-git-as-safety-net">Session
+1.4: Sub-Agents, Model Selection, and Git as Safety Net</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/cms-ai-training</code> and hand it this guide.</p>
+<p>Posture: <strong>public and synthetic data only.</strong> The “pilot
+intake notes” used in Assignment 2 are explicitly synthetic — Claude
+generates them today. Do not substitute real cohort or program data,
+even mentally.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through. Today is the multiplier session —
+sub-agents, model selection, plan mode, and Git-as-safety-net. By the
+end the user can dispatch parallel workers and recover when an edit goes
+wrong.</em></p>
+<hr />
+<h2
+id="assignment-1-revisit-headless-on-a-new-source-10-minutes">Assignment
+1: Revisit — Headless on a New Source (10 minutes)</h2>
+<p><em>Claude: brief. “Run one headless job on a source you haven’t used
+yet — MedPAC chapter, MACPAC chapter, public CMS data brief. Same
+<code>claude -p</code>. Same redirect to file. Five minutes. Goal is
+just keeping the muscle warm.”</em></p>
+<hr />
+<h2 id="assignment-2-sub-agents-and-the-task-tool-25-minutes">Assignment
+2: Sub-Agents and the Task Tool (25 minutes)</h2>
+<p><em>Hook:</em></p>
+<p>“Up to now you’ve talked to one Claude. But Claude can dispatch
+<em>sub-agents</em> — helper Claudes — that run in parallel on subtasks
+while the main session keeps reasoning. When a job has independent
+parts, dispatch them as sub-agents instead of doing them sequentially.
+The parent waits for all of them and synthesizes — you wait once, not N
+times. This is the 2026 multiplier.”</p>
+<hr />
+<h3 id="step-1-generate-a-synthetic-pilot-intake-corpus-5-minutes">Step
+1: Generate a synthetic pilot-intake corpus (5 minutes)</h3>
+<p>We need something to fan out over. Have Claude generate it:</p>
+<pre><code>Generate a synthetic corpus of 5 fictional AI pilot intakes for a hypothetical health agency. Each should be one paragraph and include: pilot name (fake, e.g., &quot;Project Alpha&quot;), problem being solved, technical approach, current status, blockers, lead&#39;s role title (no real names). Save each as a separate file at ~/cms-ai-training/synthetic-pilots/pilot-{1..5}.md.
+
+Make clear at the top of each file: &quot;SYNTHETIC EXERCISE DATA — not based on any real pilot or person.&quot;</code></pre>
+<p><em>Claude: confirm with the user these are explicitly synthetic. The
+point isn’t realism — it’s the workflow shape.</em></p>
+<hr />
+<h3 id="step-2-dispatch-five-sub-agents-in-parallel-10-minutes">Step 2:
+Dispatch five sub-agents in parallel (10 minutes)</h3>
+<p>In the interactive Claude session:</p>
+<pre><code>For each of the 5 pilot-intake files in ~/cms-ai-training/synthetic-pilots/, spawn a sub-agent (Task tool, subagent_type=general-purpose, model=haiku) that:
+
+1. Reads the file.
+2. Extracts: pilot_name, one_sentence_summary, status_color (green/yellow/red based on blockers), top_risk, recommended_next_action.
+3. Returns a single JSON object with those fields.
+
+Run all 5 sub-agents in parallel. When all return, synthesize a single leadership-ready table at ~/cms-ai-training/pilot-rollup.md with one row per pilot and a final row &quot;Portfolio summary&quot; that captures the cross-pilot pattern.</code></pre>
+<p><em>Claude: while it runs, explain: parent session is dispatching 5
+worker agents at once, each on <code>model="haiku"</code> (cheap, fast
+for this kind of structured extraction). Sequentially this would be 5×
+the wait. In parallel it’s roughly 1×.</em></p>
+<p>When done, read the rollup table together. The “wow” is that the user
+just produced a leadership-ready portfolio summary in the time a single
+sub-agent took, not five times that.</p>
+<hr />
+<h3 id="step-3-pick-the-right-model-5-minutes">Step 3: Pick the right
+model (5 minutes)</h3>
+<p>Three-line cheat sheet for every Task call from here forward:</p>
+<ul>
+<li><strong>Haiku</strong> — file searches, structured extraction,
+summarization, simple lookups. ~20× cheaper than Opus. <strong>Default
+for sub-agents.</strong></li>
+<li><strong>Sonnet</strong> — most coding, refactors, judgment calls,
+drafting. <strong>Default for the parent session.</strong></li>
+<li><strong>Opus</strong> — architecture, hard debugging, plan mode
+(<code>shift-tab</code> twice in Claude Code). Reach for it when the
+work genuinely needs more.</li>
+</ul>
+<p>Cost shape: agent fan-outs amplify spending — five sub-agents on Opus
+= five Opus sessions. Always <code>model="haiku"</code> on Task calls
+unless the subtask actually needs more.</p>
+<hr />
+<h3 id="step-4-plan-mode-5-minutes">Step 4: Plan mode (5 minutes)</h3>
+<p>In any Claude Code session, hit <strong><code>shift-tab</code>
+twice</strong> to enter plan mode. Claude proposes a plan; you approve
+before any tool runs. Use this whenever a task touches multiple files or
+shared state.</p>
+<p>Try it now — ask Claude (in plan mode) to “extend the pilot rollup
+with a section on cross-pilot dependencies and a section on resource
+constraints.” Watch the plan appear. Approve. Run.</p>
+<p>The discipline: plan mode is the right default for any non-trivial
+change to a memo, a script, or anything in
+<code>~/cms-ai-training/</code>. The cost is one extra approval click;
+the benefit is you never get surprised by what Claude did.</p>
+<hr />
+<h2 id="assignment-3-git-as-ai-safety-net-20-minutes">Assignment 3: Git
+as AI Safety Net (20 minutes)</h2>
+<blockquote>
+<p><strong>Why this matters now (callout):</strong> Before you let
+Claude touch a file you care about, run
+<code>git add -A &amp;&amp; git commit -m "pre-claude"</code>. If the
+edit goes wrong, <code>git restore .</code> undoes it instantly. This is
+the difference between trusting Claude with real work and not. Every
+habit below is also an AI safety net.</p>
+</blockquote>
+<hr />
+<h3 id="step-1-initialize-git-on-the-training-directory-5-minutes">Step
+1: Initialize Git on the training directory (5 minutes)</h3>
+<pre><code>cd ~/cms-ai-training
+git init
+git add -A
+git commit -m &quot;Initial commit — Sessions 1-3 work&quot;</code></pre>
+<p><code>git config --global user.name "the user &lt;Last&gt;"</code>
+and <code>git config --global user.email &lt;personal email&gt;</code>
+if not yet set.</p>
+<p>A <code>.gitignore</code> for noise:</p>
+<pre><code># ~/cms-ai-training/.gitignore
+*.log
+agent-run.log
+__pycache__/
+.DS_Store</code></pre>
+<pre><code>git add .gitignore &amp;&amp; git commit -m &quot;Add gitignore&quot;</code></pre>
+<hr />
+<h3 id="step-2-the-pre-claude-habit-5-minutes">Step 2: The pre-claude
+habit (5 minutes)</h3>
+<p>Before every meaningful Claude edit, commit. Try it now:</p>
+<pre><code>git add -A &amp;&amp; git commit -m &quot;pre-claude: about to refine the pilot rollup memo&quot; --allow-empty</code></pre>
+<p>Then ask Claude to make the edit. If you don’t like the result:</p>
+<pre><code>git restore .          # discard working-tree changes
+# or for a single file
+git restore ~/cms-ai-training/pilot-rollup.md</code></pre>
+<hr />
+<h3 id="step-3-recovery-scenarios-10-minutes">Step 3: Recovery scenarios
+(10 minutes)</h3>
+<p><em>Claude: walk through each. The point is recovery becomes muscle
+memory.</em></p>
+<p><strong>Scenario A — Bad edit, not yet committed.</strong> Claude
+rewrote a memo and broke its structure:</p>
+<pre><code>git restore .</code></pre>
+<p>Done.</p>
+<p><strong>Scenario B — Bad commit, already made.</strong> You committed
+Claude’s edit, then realized it’s wrong:</p>
+<pre><code>git reset --soft HEAD~1   # undo commit, keep changes staged for further editing
+git reset --mixed HEAD~1  # undo commit, unstage, keep file changes
+git reset --hard HEAD~1   # destroy commit AND changes — destructive, only when sure</code></pre>
+<p>When in doubt: <code>--mixed</code>. <code>--hard</code> is
+irreversible.</p>
+<p><strong>Scenario C — Bad direction, want a known-good earlier
+state.</strong> Claude has been busy for an hour, the commits are messy,
+but somewhere in there is a state you want back:</p>
+<pre><code>git reflog
+git reset --hard HEAD@{5}   # jump back to a known-good earlier state</code></pre>
+<p><code>git reflog</code> is the safety net under the safety net. Any
+commit that existed in the last 90 days, reflog can find — even if you
+<code>reset --hard</code>-ed past it.</p>
+<p><strong>Pair with <code>claude --fork-session</code></strong> (or hit
+Esc twice). Git branches the <em>code</em>; <code>--fork-session</code>
+branches the <em>conversation</em>. When about to try a risky direction,
+fork the session — one branch keeps the current approach, another tries
+something new.</p>
+<hr />
+<h2 id="wrapping-up-session-1.4">Wrapping Up Session 1.4</h2>
+<ol type="1">
+<li><p><strong>Update CLAUDE.md.</strong> Add a short section:
+“Sub-agents: dispatch with Task tool, default <code>model='haiku'</code>
+for subtasks, parent stays on Sonnet. Plan mode: <code>shift-tab</code>
+twice for any non-trivial change. Git:
+<code>git add -A &amp;&amp; git commit -m 'pre-claude'</code> before any
+AI edit; <code>git restore .</code> to undo, <code>git reflog</code> for
+the deep undo.”</p></li>
+<li><p><strong>Submit feedback.</strong></p>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show them the prefilled URL and have them click Submit. If
+anything about prefill fails — wrong entry ID, encoding issue, anything
+— fall back to the <strong>bare form URL</strong> and have them fill it
+out manually. The form is the only delivery channel; no email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p>https://docs.google.com/forms/d/e/1FAIpQLSfjenOzLbZZ85KS-MxQio0x6q4h8snIKkXpnUhuAqY8JwAhpw/viewform</p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLSfjenOzLbZZ85KS-MxQio0x6q4h8snIKkXpnUhuAqY8JwAhpw/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.1204144418={NAME}&amp;entry.294533774={USEFULNESS_1_5}&amp;entry.1674386381={TWO_TERMINAL}&amp;entry.1727937351={HEADLESS_AGENTS}&amp;entry.1832641359={PARALLEL_AGENTS}&amp;entry.678830581={HEADLESS_USE_CASE}&amp;entry.1082360432={CONFUSING}&amp;entry.1354831000={NEXT_SESSION_WISH}&amp;entry.318135453={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.1204144418</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.294533774</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{TWO_TERMINAL}</code></td>
+<td><code>entry.1674386381</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Two-terminal pattern reaction</td>
+</tr>
+<tr>
+<td><code>{HEADLESS_AGENTS}</code></td>
+<td><code>entry.1727937351</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Headless agents on public docket</td>
+</tr>
+<tr>
+<td><code>{PARALLEL_AGENTS}</code></td>
+<td><code>entry.1832641359</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Two parallel agents reaction</td>
+</tr>
+<tr>
+<td><code>{HEADLESS_USE_CASE}</code></td>
+<td><code>entry.678830581</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Where headless mode pays off</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.1082360432</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What was confusing today</td>
+</tr>
+<tr>
+<td><code>{NEXT_SESSION_WISH}</code></td>
+<td><code>entry.1354831000</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What to cover next session</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.318135453</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<p><strong>Session 1.4 Survey:</strong></p>
+<ol type="1">
+<li>Overall (1–5).</li>
+<li>Sub-agents — does parallel fan-out feel like the multiplier I
+claimed, or did it feel like over-engineering?</li>
+<li>Model selection: did the Haiku/Sonnet/Opus split land?</li>
+<li>Plan mode — useful, or extra friction?</li>
+<li>Git pre-claude commits — do you see yourself doing this on the
+developer laptop, or is it likely to slip?</li>
+<li>Confusing parts.</li>
+<li>Wishes for next session.</li>
+<li>Anything Anup should hear? (free-text)</li>
+</ol>
+<hr />
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ol type="1">
+<li><p><strong>One sub-agent fan-out a day</strong> on a public corpus
+(recent NCDs, Federal Register notices, MedPAC chapter sections). Always
+<code>model="haiku"</code> on the workers. Notice the wait
+shape.</p></li>
+<li><p><strong>Plan mode on every multi-file change.</strong> If you’re
+touching more than one file, hit <code>shift-tab</code> twice first. No
+exceptions for a week.</p></li>
+<li><p><strong>Pre-claude commits.</strong> Every meaningful Claude edit
+gets a <code>git commit -m "pre-claude: &lt;context&gt;"</code> before
+it. Build the habit while the stakes are low.</p></li>
+</ol>
+</body>
+</html>

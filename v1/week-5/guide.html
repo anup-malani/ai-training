@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.5</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="session-1.5-cms-coverage-mcp-deep-dive">Session 1.5:
+cms-coverage MCP Deep Dive</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/cms-ai-training</code> and hand it this guide.</p>
+<p>Posture: <strong>public and synthetic data only.</strong> Everything
+cms-coverage returns is already public. Today is the deep-dive on how to
+use that surface fluently.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through. By the end the user should be able
+to answer “what’s the current Medicare public coverage posture on X” in
+one session, fluently, without re-reading docs.</em></p>
+<hr />
+<h2
+id="assignment-1-revisit-pre-claude-commit-sub-agent-10-minutes">Assignment
+1: Revisit — Pre-Claude Commit + Sub-Agent (10 minutes)</h2>
+<p><em>Claude: brief. “Do one full cycle from Session 1.4:
+<code>git commit -m 'pre-claude'</code> → dispatch a Haiku sub-agent to
+summarize a public source → review the output. Goal: fluency.”</em></p>
+<hr />
+<h2
+id="assignment-2-cms-coverage-mcp-the-tool-surface-45-minutes">Assignment
+2: cms-coverage MCP — The Tool Surface (45 minutes)</h2>
+<p><em>Hook:</em></p>
+<p>“By the end of this session you can answer ‘what’s the public
+Medicare coverage posture on X’ in one Claude session. Not in a week of
+digging through coverage.cms.gov manually. The MCP server is the
+productivity gap.”</p>
+<hr />
+<h3 id="step-1-the-eight-tools-youll-actually-use-10-minutes">Step 1:
+The eight tools you’ll actually use (10 minutes)</h3>
+<p>The cms-coverage MCP exposes Medicare Part B coverage data.
+Important: Part B only — procedures, DME, lab tests, drugs administered
+in clinical settings. It does <strong>not</strong> cover Part D (oral
+prescription drugs), Part A (inpatient), or Part C (Medicare Advantage).
+When in doubt about scope, ask Claude to confirm.</p>
+<p>The eight tools, in roughly the order the user will reach for
+them:</p>
+<ol type="1">
+<li><strong><code>search_national_coverage</code></strong> — search
+NCDs, NCAs, CALs, MEDCAC meetings, Technology Assessments. Set
+<code>document_type='ncd'</code> for NCDs specifically.</li>
+<li><strong><code>batch_get_ncds</code></strong> — fetch up to 20 NCDs
+in one call. Use when the user has a list of NCD numbers.</li>
+<li><strong><code>get_coverage_document</code></strong> — full details
+on a specific document by type and ID.</li>
+<li><strong><code>search_local_coverage</code></strong> — search LCDs,
+Proposed LCDs, Articles. Set <code>document_type='lcd'</code> etc.</li>
+<li><strong><code>get_contractors</code></strong> — find the Medicare
+Administrative Contractors (MACs) for a state.</li>
+<li><strong><code>whats_new_national</code></strong> — recent national
+coverage changes.</li>
+<li><strong><code>whats_new_local</code></strong> — recent local
+coverage changes.</li>
+<li><strong><code>sad_exclusion_list</code></strong> — Self-Administered
+Drug Exclusion List.</li>
+</ol>
+<p>Walk through the help on each in Claude:</p>
+<pre><code>Show me the input schema and a short example for each cms-coverage tool. Group by national vs local. One paragraph each, not a wall of text.</code></pre>
+<hr />
+<h3
+id="step-2-a-real-workflow-coverage-posture-on-a-topic-15-minutes">Step
+2: A real workflow — coverage posture on a topic (15 minutes)</h3>
+<p>Pick a public topic the user cares about for this exercise
+(continuous glucose monitors, knee arthroplasty, transcatheter valve
+replacement, whatever).</p>
+<p>Step-by-step in Claude:</p>
+<pre><code>I want to understand the current public Medicare coverage posture on &lt;topic&gt;.
+
+Step 1: search_national_coverage with document_type=&#39;ncd&#39; for the topic. Tell me the top 5 hits with NCD number, title, effective date, and status.
+
+Step 2: For the most relevant NCD, batch_get_ncds to pull the full text. Save to ~/cms-ai-training/coverage-posture/&lt;topic&gt;/ncd.md.
+
+Step 3: search_local_coverage with document_type=&#39;lcd&#39; for the same topic, no contractor filter. Top 5 LCDs with title, contractor, effective date.
+
+Step 4: get_contractors for my state (use &lt;state&gt;). Cross-reference: which of the LCDs above apply to my state?
+
+Step 5: search_local_coverage with document_type=&#39;article&#39; for billing articles on the topic. Top 5.
+
+Step 6: Synthesize all of this into a one-page coverage posture brief at ~/cms-ai-training/coverage-posture/&lt;topic&gt;/brief.md. Structure: National posture, Local variation, Billing nuances, Recent changes, Open questions.</code></pre>
+<p><em>Claude: run this for real. Pause at each step so the user sees
+what each tool returns. The point is muscle memory on the tool
+</em>names* — by step 4 the user should be predicting which tool the
+user’d reach for.*</p>
+<hr />
+<h3 id="step-3-whats-new-5-minutes">Step 3: What’s new (5 minutes)</h3>
+<pre><code>whats_new_national for the last 90 days. Group changes by topic area. Flag anything in &lt;the user&#39;s chosen public-tracking area&gt;.</code></pre>
+<pre><code>whats_new_local for the last 90 days, contractor_id=&lt;their state&#39;s MAC&gt;. Same grouping.</code></pre>
+<p>This is the foundation of the Session 1.8 scheduled briefing — a
+weekly “what’s new in public Medicare coverage in my topic area”
+agent.</p>
+<hr />
+<h3 id="step-4-compose-with-sub-agents-10-minutes">Step 4: Compose with
+sub-agents (10 minutes)</h3>
+<p>Tie back to Session 1.4. Ask Claude:</p>
+<pre><code>For each of three topics — &lt;topic A&gt;, &lt;topic B&gt;, &lt;topic C&gt; — spawn a sub-agent (model=haiku) that runs the full posture workflow above (search NCDs, search LCDs, get contractor, synthesize one-page brief). Save each brief at ~/cms-ai-training/coverage-posture/&lt;topic&gt;/brief.md.
+
+Run all three sub-agents in parallel. When all return, write a meta-brief at ~/cms-ai-training/coverage-posture/META.md that compares the three coverage postures: where they&#39;re similar, where they diverge, and what the cross-cutting themes are.</code></pre>
+<p>The user just produced three coverage briefs and a meta-brief in the
+time of one. This is the workflow that will live in
+<code>~/cms-ai-training/</code> and grow each week.</p>
+<hr />
+<h3 id="step-5-honest-scope-boundaries-5-minutes">Step 5: Honest scope
+boundaries (5 minutes)</h3>
+<p><em>Claude: be direct about what cms-coverage cannot do.</em></p>
+<ul>
+<li><strong>Part D (oral drugs):</strong> cms-coverage doesn’t cover
+formulary or coverage-decision data. For oral oncology, oral diabetes
+meds, etc., the source is Part D plan data — different APIs, different
+posture.</li>
+<li><strong>Part C (Medicare Advantage):</strong> plan-specific. Not in
+cms-coverage.</li>
+<li><strong>Part A (inpatient):</strong> different rule set. Not in this
+MCP.</li>
+<li><strong>Real internal CMS positions on coverage:</strong> these are
+not public, so they’re not here, and they’re not allowed on this laptop.
+Period.</li>
+</ul>
+<p>When the user wants something that’s outside the scope, Claude should
+say so explicitly rather than guess. If the user asks “what does CMS
+actually think about X” — the honest answer is “the public NCDs and LCDs
+say Y; CMS-internal positions are not in the public record and are out
+of scope for this curriculum.”</p>
+<hr />
+<h2 id="wrapping-up-session-1.5">Wrapping Up Session 1.5</h2>
+<ol type="1">
+<li><p><strong>Update CLAUDE.md.</strong> Add: “cms-coverage workflows
+in ~/cms-ai-training/coverage-posture/. Default workflow for a new
+topic: search_national_coverage → batch_get_ncds → search_local_coverage
+→ get_contractors → synthesize. Scope: Medicare Part B only. Out of
+scope: Part A/C/D, internal CMS positions.”</p></li>
+<li><p><strong>Submit feedback.</strong></p>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show them the prefilled URL and have them click Submit. If
+anything about prefill fails — wrong entry ID, encoding issue, anything
+— fall back to the <strong>bare form URL</strong> and have them fill it
+out manually. The form is the only delivery channel; no email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p>https://docs.google.com/forms/d/e/1FAIpQLSem_9p0OAIglXipsLg-rHIEUFx8TwbEGsndWU02as98atAq9g/viewform</p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLSem_9p0OAIglXipsLg-rHIEUFx8TwbEGsndWU02as98atAq9g/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.1132237564={NAME}&amp;entry.1108094342={USEFULNESS_1_5}&amp;entry.1210378233={SUBAGENTS}&amp;entry.647742088={MODEL_SPLIT}&amp;entry.604231249={PLAN_MODE}&amp;entry.598629483={PRECLAUDE_COMMITS}&amp;entry.396494808={CONFUSING}&amp;entry.1039179652={NEXT_SESSION_WISH}&amp;entry.1348787565={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.1132237564</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.1108094342</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{SUBAGENTS}</code></td>
+<td><code>entry.1210378233</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Sub-agents fan-out reaction</td>
+</tr>
+<tr>
+<td><code>{MODEL_SPLIT}</code></td>
+<td><code>entry.647742088</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Haiku/Sonnet/Opus model split reaction</td>
+</tr>
+<tr>
+<td><code>{PLAN_MODE}</code></td>
+<td><code>entry.604231249</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Plan mode reaction</td>
+</tr>
+<tr>
+<td><code>{PRECLAUDE_COMMITS}</code></td>
+<td><code>entry.598629483</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Pre-claude git commits</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.396494808</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Confusing parts</td>
+</tr>
+<tr>
+<td><code>{NEXT_SESSION_WISH}</code></td>
+<td><code>entry.1039179652</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Wishes for next session</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.1348787565</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<p><strong>Session 1.5 Survey:</strong></p>
+<ol type="1">
+<li>Overall (1–5).</li>
+<li>By the end of the session, do you feel fluent enough to answer
+“what’s the public coverage posture on X” without re-reading the guide?
+Honest answer.</li>
+<li>Which cms-coverage tool surprised you most?</li>
+<li>The Part B / not Part D distinction — was that obvious going in, or
+new?</li>
+<li>The sub-agent fan-out across three topics — useful, or did it feel
+forced?</li>
+<li>Confusing parts.</li>
+<li>What would you cover in Session 1.6 if you were running it?</li>
+<li>Anything Anup should hear? (free-text)</li>
+</ol>
+<hr />
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ol type="1">
+<li><p><strong>One coverage-posture brief a day for five days.</strong>
+Five different public topics. Save under
+<code>~/cms-ai-training/coverage-posture/</code>. By Friday you have a
+personal reference library on five topics.</p></li>
+<li><p><strong><code>whats_new_national</code> on Monday.</strong> Make
+this a five-minute Monday-morning habit. By Session 1.8 we’ll automate
+it; for now, do it by hand to internalize the rhythm.</p></li>
+<li><p><strong>Boundary discipline.</strong> When you find yourself
+wanting to ask “what does CMS actually do here,” translate it to “what
+does the public record (NCDs/LCDs/FR) actually say.” That translation is
+half the curriculum.</p></li>
+</ol>
+</body>
+</html>

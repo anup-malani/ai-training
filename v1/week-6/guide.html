@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.6</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1
+id="session-1.6-custom-briefing-tool-skills-and-structured-data">Session
+1.6: Custom Briefing Tool, Skills, and Structured Data</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/cms-ai-training</code> and hand it this guide.</p>
+<p>Posture: <strong>public and synthetic data only.</strong> The
+briefing tool you build today runs on public sources by design. Don’t
+repurpose it for internal use until you’re on the developer laptop.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through. Today is the session where the
+curriculum starts paying off — the user builds the leadership-briefing
+generator that becomes the Session 1.8 automation and the Session 1.10
+capstone.</em></p>
+<hr />
+<h2
+id="assignment-1-revisit-coverage-posture-brief-10-minutes">Assignment
+1: Revisit — Coverage-Posture Brief (10 minutes)</h2>
+<p><em>Claude: brief. “Run the full posture workflow from Session 1.5 on
+a new public topic, end to end. Time yourself. Goal: under 10
+minutes.”</em></p>
+<hr />
+<h2
+id="assignment-2-custom-briefing-generator-tool-35-minutes">Assignment
+2: Custom Briefing-Generator Tool (35 minutes)</h2>
+<p><em>Hook:</em></p>
+<p>“Build a CLI tool — call it <code>briefing</code> — that takes a
+topic on the command line, pulls public NCDs/LCDs and Federal Register
+text, and outputs a <code>.docx</code> leadership briefing in your memo
+template. By Session 1.8 we’ll schedule it. By Session 1.10 it’s the
+capstone. Today, build the v1.”</p>
+<hr />
+<h3 id="step-1-plan-with-claude-5-minutes">Step 1: Plan with Claude (5
+minutes)</h3>
+<p>Hit <code>shift-tab</code> twice for plan mode. Then:</p>
+<pre><code>I want to build a CLI tool at ~/cms-ai-training/tools/briefing.py.
+
+Inputs: a topic string (e.g., &quot;continuous glucose monitors&quot;) and optionally a state (for LCD jurisdiction).
+
+Behavior:
+1. Use the cms-coverage MCP (call from inside the script via `claude -p` headless) to pull NCDs, LCDs, and contractor data on the topic.
+2. Pull recent Federal Register notices on the topic (public API at federalregister.gov).
+3. Hand all of that to Claude as input and ask for a one-page leadership briefing in markdown. Footer: &quot;Hypothetical synthesis exercise — public sources only.&quot;
+4. Convert markdown to .docx via pandoc with the memo template at ~/cms-ai-training/templates/memo-template.docx.
+5. Output filename: ~/cms-ai-training/briefings/&lt;topic-slug&gt;-&lt;date&gt;.docx.
+
+Plan the implementation. Don&#39;t write code yet. Show me the function structure and the failure modes you&#39;re considering.</code></pre>
+<p><em>Claude: review the plan with the user. Push back on anything that
+feels wrong. Approve the plan before writing code.</em></p>
+<hr />
+<h3 id="step-2-write-v1-15-minutes">Step 2: Write v1 (15 minutes)</h3>
+<p>Approve plan mode and let Claude write the script. Save to
+<code>~/cms-ai-training/tools/briefing.py</code>.</p>
+<p>Run a real test:</p>
+<pre><code>cd ~/cms-ai-training
+git add -A &amp;&amp; git commit -m &quot;pre-claude: building briefing.py&quot;
+python3 tools/briefing.py &quot;wearable cardiac monitors&quot;</code></pre>
+<p>Open the resulting <code>.docx</code>. Two passes:</p>
+<ol type="1">
+<li>the user critiques the output: what’s wrong, what’s missing, what’s
+weirdly emphasized.</li>
+<li>Claude revises <code>briefing.py</code> based on the critique. Run
+again.</li>
+</ol>
+<p>Two iterations is plenty for v1. Don’t try to make it perfect. Make
+it useful.</p>
+<hr />
+<h3 id="step-3-add-a---json-out-mode-5-minutes">Step 3: Add a
+<code>--json-out</code> mode (5 minutes)</h3>
+<p>Modify <code>briefing.py</code> so that with
+<code>--json-out path.json</code> it also dumps the structured data
+(NCDs found, LCDs found, FR notices found, posture-summary fields) to a
+JSON file. This is the bridge to Session 1.8 — automation needs
+structured data, not just a <code>.docx</code>.</p>
+<pre><code>python3 tools/briefing.py &quot;wearable cardiac monitors&quot; --json-out /tmp/briefing.json
+cat /tmp/briefing.json | python3 -m json.tool | head -30</code></pre>
+<hr />
+<h3 id="step-4-commit-5-minutes">Step 4: Commit (5 minutes)</h3>
+<pre><code>git add tools/briefing.py
+git commit -m &quot;Add briefing.py — leadership briefing generator on public sources&quot;</code></pre>
+<p>This is the artifact. the user now has a real tool, in a real Git
+repo, that produces a real <code>.docx</code> briefing on real public
+Medicare policy. The capstone is just a hardened version of this.</p>
+<hr />
+<h2 id="assignment-3-skills-and-slash-commands-10-minutes">Assignment 3:
+Skills and Slash Commands (10 minutes)</h2>
+<p><em>Claude: skills are how the user bakes recurring workflows
+directly into Claude. The briefing.py is “I built a CLI tool with
+Claude’s help.” A skill is “I taught Claude a new verb.”</em></p>
+<p>A skill lives at <code>~/.claude/skills/&lt;name&gt;/SKILL.md</code>.
+Frontmatter names the skill, describes when to invoke it, lists trigger
+phrases. The body is the workflow Claude executes when the skill
+loads.</p>
+<p>Build one for the briefing flow. Have Claude write
+<code>~/.claude/skills/cms-briefing/SKILL.md</code>:</p>
+<pre><code>---
+name: cms-briefing
+description: Generate a public Medicare coverage briefing on a topic. Use when user says &quot;build a briefing on X&quot;, &quot;draft a posture memo on X&quot;, or runs &quot;/cms-briefing X&quot;. Public sources only — no internal CMS material.
+---
+
+Workflow:
+1. Confirm the topic with the user.
+2. Run python3 ~/cms-ai-training/tools/briefing.py &quot;&lt;topic&gt;&quot; --json-out /tmp/briefing.json
+3. Read /tmp/briefing.json and the generated .docx path. Show the user the .docx path and a one-paragraph summary.
+4. Offer to revise: &quot;what would you change about emphasis, structure, or scope?&quot;
+5. If the user wants revisions, edit the markdown source at ~/cms-ai-training/briefings/&lt;slug&gt;-&lt;date&gt;.md, then re-run pandoc with the template to regenerate the .docx.
+
+Hard rule: this skill operates only on public sources. If the user asks to incorporate non-public material, refuse and remind them of POLICY-personal-laptop.md.</code></pre>
+<p>Now in any Claude Code session,
+<code>/cms-briefing knee arthroplasty</code> will trigger the
+workflow.</p>
+<hr />
+<h2 id="assignment-4-structured-data-loop-5-minutes">Assignment 4:
+Structured-Data Loop (5 minutes)</h2>
+<p><em>Claude: name the four-step loop explicitly so it sticks for
+Session 1.7 and beyond.</em></p>
+<p>Whenever the user has tabular data — a CSV, a parquet file, a SQL
+result, the JSON output from <code>briefing.py</code>:</p>
+<ol type="1">
+<li><strong>Read.</strong> Load it. Or hand the path to Claude.</li>
+<li><strong>Ask Claude what columns / fields mean.</strong> “Read the
+first 5 rows. Describe each field. Flag anything ambiguous.” Half of all
+data bugs come from misunderstood columns.</li>
+<li><strong>Ask for the analysis as code.</strong> “Compute X by Y;
+output a sorted result.” Claude writes pandas / SQL. The user runs
+it.</li>
+<li><strong>Iterate.</strong> Read the output, refine the question, run
+again.</li>
+</ol>
+<p>The win versus “ask Claude to just do the analysis” is
+reproducibility — the <em>code</em> is the artifact. Run it again next
+month with new data; share with a colleague (when on the developer
+laptop, on real data); put it in a script.</p>
+<p>Try it on the JSON <code>briefing.py</code> produced above:</p>
+<pre><code>Read /tmp/briefing.json. Describe each top-level field. Then write Python that prints: number of NCDs found, number of LCDs found, distribution of FR notice statuses (proposed / final / withdrawn), and most recent NCD effective date.</code></pre>
+<hr />
+<h2 id="wrapping-up-session-1.6">Wrapping Up Session 1.6</h2>
+<ol type="1">
+<li><p><strong>Update CLAUDE.md.</strong> Add: “Custom tool:
+~/cms-ai-training/tools/briefing.py. Skill:
+~/.claude/skills/cms-briefing/. Structured-data loop: read → describe
+fields → analysis as code → iterate.”</p></li>
+<li><p><strong>Submit feedback.</strong></p>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show them the prefilled URL and have them click Submit. If
+anything about prefill fails — wrong entry ID, encoding issue, anything
+— fall back to the <strong>bare form URL</strong> and have them fill it
+out manually. The form is the only delivery channel; no email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p>https://docs.google.com/forms/d/e/1FAIpQLSfCw7qBJWC6eeqHqo5dPbNBFmuYPolMKhSiKPXeR_TqWcFehQ/viewform</p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLSfCw7qBJWC6eeqHqo5dPbNBFmuYPolMKhSiKPXeR_TqWcFehQ/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.1250794038={NAME}&amp;entry.687124432={USEFULNESS_1_5}&amp;entry.1248917648={FLUENCY_CHECK}&amp;entry.1231112793={TOOL_SURPRISE}&amp;entry.1003486728={PARTB_PARTD}&amp;entry.1465947039={SUBAGENT_FANOUT}&amp;entry.399497316={CONFUSING}&amp;entry.1530066149={NEXT_SESSION_WISH}&amp;entry.2042431476={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.1250794038</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.687124432</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{FLUENCY_CHECK}</code></td>
+<td><code>entry.1248917648</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Fluent enough to answer public-coverage questions</td>
+</tr>
+<tr>
+<td><code>{TOOL_SURPRISE}</code></td>
+<td><code>entry.1231112793</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Which cms-coverage tool surprised most</td>
+</tr>
+<tr>
+<td><code>{PARTB_PARTD}</code></td>
+<td><code>entry.1003486728</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Part B vs Part D distinction reaction</td>
+</tr>
+<tr>
+<td><code>{SUBAGENT_FANOUT}</code></td>
+<td><code>entry.1465947039</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Sub-agent fan-out across topics reaction</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.399497316</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Confusing parts</td>
+</tr>
+<tr>
+<td><code>{NEXT_SESSION_WISH}</code></td>
+<td><code>entry.1530066149</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What to cover next session</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.2042431476</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<p><strong>Session 1.6 Survey:</strong></p>
+<ol type="1">
+<li>Overall (1–5).</li>
+<li>The briefing tool — does it feel like the seed of something you’d
+actually use on the developer laptop?</li>
+<li>Skill vs CLI tool — which felt more natural? Where would you reach
+for one over the other?</li>
+<li>Plan mode on the build — useful or annoying?</li>
+<li>Structured-data loop — new for you, or already how you work?</li>
+<li>Confusing parts.</li>
+<li>What’s the next feature you’d add to briefing.py?</li>
+<li>Anything Anup should hear? (free-text)</li>
+</ol>
+<hr />
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ol type="1">
+<li><p><strong>Run briefing.py daily on a new topic.</strong> Five
+<code>.docx</code> briefings by Friday. Read each. Note what
+<code>briefing.py</code> consistently gets right vs wrong. That’s your
+Session 1.7 backlog.</p></li>
+<li><p><strong>Add one feature to briefing.py.</strong> Something small
+— an extra field in the JSON, a section in the memo, a CLI flag. Use
+plan mode. Pre-claude commit.</p></li>
+<li><p><strong>Use the <code>/cms-briefing</code> skill in
+conversation.</strong> See how it feels different from invoking the
+script. Notice when one fits better than the other.</p></li>
+</ol>
+</body>
+</html>

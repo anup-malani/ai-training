@@ -1,0 +1,8 @@
+_build/
+todo.md
+patch-list-*.md
+patches/
+*-feedback-*.md
+*-feedback.md
+DEPRECATED.md
+.DS_Store

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonus session: Publish a personal website</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="bonus-session-publish-a-personal-website">Bonus session: Publish
+a personal website</h1>
+<p>About 60 minutes. Optional — this session covers a workflow (GitHub
+Pages publishing) that isn’t a recurring weekly cadence. Skip if you
+don’t want a personal site or already have one you’re happy with.</p>
+<p>Open a Claude Code session in <code>~/ai-training</code> and hand it
+this guide:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/bonus-website-guide.md (or wherever you saved it) and walk me through the bonus website session.
+I&#39;ve completed the curriculum&#39;s core sessions (2.1 through 2.10).</code></pre>
+<p>Posture: <strong>public, synthetic, or personal data only.</strong> A
+personal website is — by definition — public. The content is yours; the
+destination is the open web. Don’t put anything on the site you wouldn’t
+put on your own LinkedIn.</p>
+<hr />
+<h2 id="practice-task">Practice task</h2>
+<p>Two paths. Pick one.</p>
+<h3 id="path-a-build-from-scratch-most-users">Path A — Build from
+scratch (most users)</h3>
+<p>By the end of the session you will have:</p>
+<ol type="1">
+<li>A GitHub repository named
+<code>&lt;your-username&gt;.github.io</code>.</li>
+<li>A single-page personal site in markdown — name, one-paragraph bio,
+three links — built with pandoc and a minimal template.</li>
+<li>The site live at
+<code>https://&lt;your-username&gt;.github.io</code> within 5–10 minutes
+of pushing.</li>
+<li>A local <code>~/ai-training/website/</code> directory mirroring the
+repo, where you’ll edit going forward.</li>
+</ol>
+<p>A real, public, free, DNS-free personal website. The whole thing fits
+in one HTML file and one GitHub repo.</p>
+<h3
+id="path-b-stage-edits-to-an-existing-site-users-who-already-have-a-site">Path
+B — Stage edits to an existing site (users who already have a site)</h3>
+<p>By the end of the session you will have:</p>
+<ol type="1">
+<li>A clone of your existing site’s repo at
+<code>~/ai-training/website-existing/</code>.</li>
+<li>A <code>staging</code> branch with one design change and one content
+change made by <em>parallel sub-agents</em> (one focused on design —
+CSS, layout, typography; one focused on content — copy, structure).</li>
+<li>A local preview of the staged changes.</li>
+<li>A merge of the changes back to <code>main</code> — or, if the
+changes need iteration, a clean revert and a clear note on what to try
+differently.</li>
+</ol>
+<p>A production version of the path-B flow manages a personal-academic
+site as a GitHub Pages mirror where design changes (CSS, layout) and
+content changes (new papers, blog posts, bio updates) are dispatched to
+separate sub-agents in parallel. Each agent operates on its own branch;
+the merge is the user’s decision. The split keeps “I want this section
+restyled” from accidentally rewriting the bio at the same time.</p>
+<hr />
+<h2 id="why-github-pages-not-a-hosting-platform">Why GitHub Pages, not a
+hosting platform</h2>
+<p>Personal-website tutorials usually push you to a hosting platform —
+Squarespace, Wix, Webflow, Netlify, Vercel. Each has good arguments.
+None is the right starting move.</p>
+<p>GitHub Pages wins for the first site:</p>
+<ol type="1">
+<li><strong>Zero DNS.</strong> <code>&lt;username&gt;.github.io</code>
+is yours the moment the repo exists. No registrar, no nameservers, no
+waiting for propagation.</li>
+<li><strong>Zero cost.</strong> Free for public repos,
+indefinitely.</li>
+<li><strong>Source-of-truth is markdown in a Git repo.</strong>
+Iteration is <code>pandoc → push</code>. No content management system,
+no database.</li>
+<li><strong>The skill transfers.</strong> Once you can commit + push to
+a GitHub Pages site, you can commit + push to a
+Netlify/Vercel/Cloudflare Pages site or any other static host. The
+plumbing is identical.</li>
+<li><strong>No vendor lock-in.</strong> Your site is just HTML files.
+Move them anywhere; nothing breaks.</li>
+</ol>
+<p>The trade-off: GitHub Pages doesn’t do server-side anything. No
+databases, no auth, no forms. For a personal site, you don’t need any of
+that.</p>
+<p>If at some point you want a custom domain, GitHub Pages supports that
+with one DNS record. You don’t need it on day one.</p>
+<hr />
+<h2 id="step-1-set-up-git-5-minutes-skip-if-you-already-use-git">Step 1:
+Set up Git (5 minutes — skip if you already use Git)</h2>
+<p>Verify Git is installed:</p>
+<pre><code>git --version</code></pre>
+<p>If not, <code>brew install git</code>. Then set your identity:</p>
+<pre><code>git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;your-email@example.com&quot;</code></pre>
+<p>The email should match the email on your GitHub account so commits
+get attributed to you on GitHub.</p>
+<p>If you don’t have a GitHub account, create one at github.com — free.
+Pick a username thoughtfully; it becomes part of your site URL
+(<code>&lt;username&gt;.github.io</code>).</p>
+<p>Set up GitHub auth via the <code>gh</code> CLI:</p>
+<pre><code>brew install gh
+gh auth login</code></pre>
+<p>Follow the prompts. Pick HTTPS, authenticate via web browser. When
+done, <code>gh auth status</code> shows you logged in.</p>
+<hr />
+<h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
+guide</h2>
+<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
+paste:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/bonus-website-guide.md (or wherever you saved it) and walk me through the Reference Sections.
+Git is configured and gh CLI is authenticated. I&#39;m taking Path &lt;A or B&gt;.</code></pre>
+<p>Claude takes over.</p>
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through Path A or Path B based on what they
+said. Peer-tone. Two rules:</em></p>
+<ol type="1">
+<li><em>No real bookings of domain names today. If the user wants a
+custom domain (anything other than
+<code>&lt;username&gt;.github.io</code>), the right move is to ship the
+github.io URL first and add the custom domain in a follow-up. Don’t
+combine the two.</em></li>
+<li><em>For Path B, dispatch the design and content sub-agents in
+parallel via the Task tool. The whole point of B is independent
+operation; don’t run them sequentially.</em></li>
+</ol>
+<p><em>Design: this session uses Git as the safety net (Session 2.5’s
+preview formalized today), pandoc round-trip (Session 2.3 generalized to
+HTML output), and sub-agents (Session 2.6 + 2.7 pattern applied to a
+different concern). It’s the curriculum’s hosting capstone.</em></p>
+<hr />
+<h2 id="confirm-the-setup">Confirm the setup</h2>
+<p><em>Before any web work:</em></p>
+<ol type="1">
+<li><em><code>git --version</code> returns a version.</em></li>
+<li><em><code>gh auth status</code> shows the user logged in.</em></li>
+<li><em>The user has a GitHub username they’re happy with (or has
+created one).</em></li>
+<li><em>The user has chosen Path A or Path B.</em></li>
+</ol>
+<hr />
+<h1 id="path-a-build-from-scratch">Path A — Build from scratch</h1>
+<h2 id="step-a1-initialize-the-repo-5-minutes">Step A1 — Initialize the
+repo (5 minutes)</h2>
+<p>In <code>~/ai-training/</code>:</p>
+<pre><code>mkdir -p website
+cd website
+git init
+gh repo create &lt;username&gt;.github.io --public --source=. --remote=origin</code></pre>
+<p>The <code>&lt;username&gt;.github.io</code> repo name is magic —
+GitHub Pages auto-publishes the contents of this repo to that URL with
+no further config.</p>
+<p>Verify:</p>
+<pre><code>git remote -v</code></pre>
+<p>Should show <code>origin</code> pointing at
+<code>https://github.com/&lt;username&gt;/&lt;username&gt;.github.io</code>.</p>
+<hr />
+<h2 id="step-a2-write-the-site-15-minutes">Step A2 — Write the site (15
+minutes)</h2>
+<p>A personal site is one page. Three things on it: who you are, what
+you do, where to find you. Resist the urge to add more on day one.</p>
+<p>Create <code>website/index.md</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &lt;Your name&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu"># &lt;Your name&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">One</span><span class="ot"> paragraph. What you do</span><span class="er">,</span><span class="ot"> what you</span><span class="er">&#39;</span><span class="ot">re working on</span><span class="er">,</span><span class="ot"> who</span><span class="er">&#39;</span><span class="ot">d benefit</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ot">from contacting you. Three to five sentences. No bullet points.</span><span class="dt">&gt;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">## Recent work</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">&lt;Project / paper / talk&gt;</span><span class="co">](&lt;URL&gt;)</span> — one-line description.</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">&lt;Project / paper / talk&gt;</span><span class="co">](&lt;URL&gt;)</span> — one-line description.</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">&lt;Project / paper / talk&gt;</span><span class="co">](&lt;URL&gt;)</span> — one-line description.</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## Contact</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Email: <span class="dt">&lt;</span><span class="kw">email</span><span class="dt">&gt;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="dt">&lt;</span><span class="kw">other</span><span class="ot"> channel</span><span class="dt">&gt;</span>: <span class="co">[</span><span class="ot">&lt;handle&gt;</span><span class="co">](&lt;URL&gt;)</span></span></code></pre></div>
+<p><em>Claude: build this with the user as a real conversation. Push
+back on hand-wavy phrasings. “I work in tech” is too vague; “I write
+about distributed systems and run a small consultancy” is workable. The
+bio is the part that takes longest; don’t rush it.</em></p>
+<p>Now a minimal HTML template at
+<code>website/_template.html</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;!DOCTYPE</span> html<span class="dt">&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">html</span><span class="ot"> lang</span><span class="op">=</span><span class="st">&quot;en&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">head</span><span class="dt">&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">meta</span><span class="ot"> charset</span><span class="op">=</span><span class="st">&quot;UTF-8&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">meta</span><span class="ot"> name</span><span class="op">=</span><span class="st">&quot;viewport&quot;</span><span class="ot"> content</span><span class="op">=</span><span class="st">&quot;width=device-width, initial-scale=1.0&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">title</span><span class="dt">&gt;</span>$title$<span class="dt">&lt;/</span><span class="kw">title</span><span class="dt">&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">style</span><span class="dt">&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  body { <span class="kw">font-family</span><span class="ch">:</span> <span class="dv">-apple-system</span><span class="op">,</span> <span class="dv">BlinkMacSystemFont</span><span class="op">,</span> <span class="st">&quot;Segoe UI&quot;</span><span class="op">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>         <span class="dv">Helvetica</span><span class="op">,</span> <span class="dv">Arial</span><span class="op">,</span> <span class="dv">sans-serif</span><span class="op">;</span> <span class="kw">line-height</span><span class="ch">:</span> <span class="dv">1.55</span><span class="op">;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>         <span class="kw">max-width</span><span class="ch">:</span> <span class="dv">640</span><span class="dt">px</span><span class="op">;</span> <span class="kw">margin</span><span class="ch">:</span> <span class="dv">60</span><span class="dt">px</span> <span class="bu">auto</span><span class="op">;</span> <span class="kw">padding</span><span class="ch">:</span> <span class="dv">0</span> <span class="dv">20</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>         <span class="kw">color</span><span class="ch">:</span> <span class="cn">#1a1a1a</span><span class="op">;</span> <span class="kw">background</span><span class="ch">:</span> <span class="cn">#fff</span><span class="op">;</span> }</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  h1 { <span class="kw">font-size</span><span class="ch">:</span> <span class="dv">32</span><span class="dt">px</span><span class="op">;</span> <span class="kw">margin-bottom</span><span class="ch">:</span> <span class="dv">8</span><span class="dt">px</span><span class="op">;</span> <span class="kw">font-weight</span><span class="ch">:</span> <span class="dv">600</span><span class="op">;</span> }</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  h2 { <span class="kw">font-size</span><span class="ch">:</span> <span class="dv">18</span><span class="dt">px</span><span class="op">;</span> <span class="kw">margin-top</span><span class="ch">:</span> <span class="dv">36</span><span class="dt">px</span><span class="op">;</span> <span class="kw">font-weight</span><span class="ch">:</span> <span class="dv">600</span><span class="op">;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>       <span class="kw">color</span><span class="ch">:</span> <span class="cn">#555</span><span class="op">;</span> }</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  p { <span class="kw">margin</span><span class="ch">:</span> <span class="dv">12</span><span class="dt">px</span> <span class="dv">0</span><span class="op">;</span> }</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  a { <span class="kw">color</span><span class="ch">:</span> <span class="cn">#0366d6</span><span class="op">;</span> <span class="kw">text-decoration</span><span class="ch">:</span> <span class="dv">none</span><span class="op">;</span> }</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  a<span class="in">:hover</span> { <span class="kw">text-decoration</span><span class="ch">:</span> <span class="dv">underline</span><span class="op">;</span> }</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  ul { <span class="kw">padding-left</span><span class="ch">:</span> <span class="dv">20</span><span class="dt">px</span><span class="op">;</span> }</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  li { <span class="kw">margin</span><span class="ch">:</span> <span class="dv">8</span><span class="dt">px</span> <span class="dv">0</span><span class="op">;</span> }</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">style</span><span class="dt">&gt;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">head</span><span class="dt">&gt;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">body</span><span class="dt">&gt;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>$body$</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">body</span><span class="dt">&gt;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">html</span><span class="dt">&gt;</span></span></code></pre></div>
+<p>Build:</p>
+<pre><code>pandoc website/index.md -s --template=website/_template.html -o website/index.html
+open website/index.html</code></pre>
+<p>The site opens in a browser as a local file. Read it together.
+Iterate <code>index.md</code> and re-run pandoc until the page is what
+the user wants.</p>
+<p><em>Claude: the template is loadbearing but boring. The first version
+of any personal site should be ugly-fast rather than slow-pretty. Resist
+the temptation to write more CSS today.</em></p>
+<hr />
+<h2 id="step-a3-publish-5-minutes">Step A3 — Publish (5 minutes)</h2>
+<p>Add a <code>.gitignore</code> so the markdown source stays out of the
+published site only if you want HTML-only published. For first launch,
+push everything:</p>
+<pre><code>echo &quot;*.swp&quot; &gt; website/.gitignore
+echo &quot;*.bak&quot; &gt;&gt; website/.gitignore</code></pre>
+<p>Commit and push:</p>
+<pre><code>cd website
+git add index.md _template.html index.html .gitignore
+git commit -m &quot;Initial personal site&quot;
+git branch -M main
+git push -u origin main</code></pre>
+<p>GitHub Pages auto-publishes the repo’s <code>main</code> branch root.
+Within 1–5 minutes, <code>https://&lt;username&gt;.github.io</code>
+serves the site.</p>
+<pre><code>gh repo view --web</code></pre>
+<p>opens the GitHub repo in a browser. The “Pages” section in repo
+settings shows the live URL once published. Click it; the live site
+loads.</p>
+<p><em>Tell the user:</em> “That’s a real, public, free personal
+website. The URL is yours. You can give it to people.”</p>
+<hr />
+<h2 id="step-a4-iteration-loop-5-minutes">Step A4 — Iteration loop (5
+minutes)</h2>
+<p>The publish loop from here on is three commands:</p>
+<pre><code>pandoc website/index.md -s --template=website/_template.html -o website/index.html
+git -C website add . &amp;&amp; git -C website commit -m &quot;&lt;what changed&gt;&quot;
+git -C website push</code></pre>
+<p>Wait 1–2 minutes; the live site updates.</p>
+<p>Save this as a slash command at
+<code>.claude/commands/publish-site.md</code>:</p>
+<pre><code>Run the website rebuild and push:
+
+  cd ~/ai-training/website
+  pandoc index.md -s --template=_template.html -o index.html
+  git add index.html
+  if git diff --cached --quiet; then
+      echo &quot;No HTML changes; nothing to publish.&quot;
+      exit 0
+  fi
+  git commit -m &quot;Site update&quot;
+  git push
+
+Then tell me when the push completes.</code></pre>
+<p>Now <code>/publish-site</code> from any Claude session in
+<code>~/ai-training/</code> re-publishes.</p>
+<hr />
+<h1 id="path-b-stage-edits-to-an-existing-site">Path B — Stage edits to
+an existing site</h1>
+<h2 id="step-b1-clone-and-branch-3-minutes">Step B1 — Clone and branch
+(3 minutes)</h2>
+<p>Clone the existing site’s repo into <code>~/ai-training/</code>:</p>
+<pre><code>cd ~/ai-training
+gh repo clone &lt;user&gt;/&lt;existing-site-repo&gt; website-existing
+cd website-existing
+git checkout -b staging</code></pre>
+<p>Verify the existing repo builds locally — open
+<code>index.html</code> in a browser, confirm it looks like the live
+site.</p>
+<hr />
+<h2 id="step-b2-dispatch-parallel-sub-agents-15-minutes">Step B2 —
+Dispatch parallel sub-agents (15 minutes)</h2>
+<p>In Claude:</p>
+<pre><code>Two changes to make to this site:
+
+  1. Design change: &lt;what the user wants restyled — e.g.
+     &quot;tighten line-height, larger title, narrower content width&quot;&gt;
+  2. Content change: &lt;what the user wants edited — e.g.
+     &quot;add a new paper to the Recent Work section, update bio
+     to reflect role change&quot;&gt;
+
+Dispatch TWO sub-agents IN PARALLEL using the Task tool, with
+distinct prompts:
+
+Agent A — design (model: sonnet)
+  Prompt: &quot;You are working in /Users/&lt;you&gt;/ai-training/website-existing
+  on the staging branch. Make ONLY the design change described:
+  &lt;design change&gt;. Edit CSS / template / layout files. Do NOT touch
+  content files (index.md, posts/, content/). When done, return:
+  list of files modified, a one-paragraph summary of what changed,
+  and any decisions you made that the user should review.&quot;
+
+Agent B — content (model: sonnet)
+  Prompt: &quot;You are working in /Users/&lt;you&gt;/ai-training/website-existing
+  on the staging branch. Make ONLY the content change described:
+  &lt;content change&gt;. Edit content / markdown / data files. Do NOT
+  touch CSS, templates, or layout. When done, return: list of files
+  modified, a one-paragraph summary of what changed, any decisions
+  you made that the user should review.&quot;
+
+Wait for both to complete, then summarize what each did.</code></pre>
+<p><em>Claude: actually dispatch both in parallel. The whole point of
+the split is independent operation. Sequential dispatch loses the
+speedup AND introduces accidental coupling.</em></p>
+<p>Each agent commits its changes on the <code>staging</code> branch.
+Read the summaries. The split should be visible in the diffs:</p>
+<pre><code>git -C website-existing diff main..staging --stat</code></pre>
+<p>Design changes touch CSS / templates; content changes touch markdown.
+If the diff shows design files in the content commits or vice versa, the
+split broke — re-dispatch the offending agent with a tighter scope.</p>
+<hr />
+<h2 id="step-b3-local-preview-5-minutes">Step B3 — Local preview (5
+minutes)</h2>
+<p>Build locally (depends on the existing site’s build system; if
+pandoc-based, same as Path A):</p>
+<pre><code>cd website-existing
+&lt;existing build command&gt;
+open _site/index.html  # or wherever build output lands</code></pre>
+<p>Read the staged version. Both changes should be visible. If something
+looks wrong, tell Claude what — Claude either revises the relevant
+agent’s work or drops the change.</p>
+<hr />
+<h2 id="step-b4-merge-or-revert-2-minutes">Step B4 — Merge or revert (2
+minutes)</h2>
+<p>If both changes look right:</p>
+<pre><code>git -C website-existing checkout main
+git -C website-existing merge staging
+git -C website-existing push origin main</code></pre>
+<p>Site updates within minutes.</p>
+<p>If only one change is right:</p>
+<pre><code>git -C website-existing checkout main
+git -C website-existing cherry-pick &lt;commit-hash-of-the-good-change&gt;
+git -C website-existing push origin main</code></pre>
+<p>If neither is right, drop the staging branch entirely and start
+over:</p>
+<pre><code>git -C website-existing checkout main
+git -C website-existing branch -D staging</code></pre>
+<p>The site is unchanged; nothing was published; the experiment cost you
+15 minutes. That’s the value of the staging discipline.</p>
+<hr />
+<h2 id="micro-skills-introduced">Micro-skills introduced</h2>
+<p><em>Name these out loud:</em></p>
+<ul>
+<li><strong>Git as init / commit / push.</strong> Three commands cover
+80% of personal-site Git use. Branches and merges cover most of the
+remaining 20%. You don’t need rebases, cherry-picks, or Git’s deeper
+plumbing for this.</li>
+<li><strong>GitHub Pages: zero-DNS publishing.</strong>
+<code>&lt;username&gt;.github.io</code> is the magic repo name. No
+registrar, no DNS, no waiting. The skill transfers to Netlify, Vercel,
+Cloudflare Pages — the plumbing is identical.</li>
+<li><strong>Pandoc + minimal template for HTML output.</strong> Same
+pandoc + reference template pattern as 2.3’s <code>.docx</code>,
+retargeted to HTML. The template is one file; iteration is fast.</li>
+<li><strong>Staging branch before publish.</strong> Real changes go on
+<code>staging</code>; merge to <code>main</code> only after local
+preview. The cost of staging is one extra command; the cost of
+publishing a broken site is “everyone sees it.”</li>
+<li><strong>Sub-agents for parallel concerns: design
+vs. content.</strong> Two distinct concerns, dispatched as two parallel
+agents with non-overlapping file scopes. Same parallel-fact-checker
+pattern from 2.7, applied to a different problem.</li>
+<li><strong><code>/publish-site</code> as a slash command.</strong> The
+3-command publish loop becomes one slash command. Friction goes from
+“remember the commands” to “type the slash.”</li>
+</ul>
+<hr />
+<h2 id="wrapping-up-the-bonus-session">Wrapping up the bonus
+session</h2>
+<p><em>Three things to try this week (or month):</em></p>
+<ol type="1">
+<li><strong>Iterate on the site once a week for a month.</strong> A new
+line in the bio, a new link, a small CSS tweak. The publish loop should
+feel like a 30-second move; if it’s not, something in your setup is
+wrong (probably auth or working directory) — fix it now while it’s
+fresh.</li>
+<li><strong>Add one piece of content.</strong> A blog post, a paper PDF
+link, a presentation. Site that updates is more valuable than a static
+one.</li>
+<li><strong>Resist the redesign.</strong> The first version is ugly;
+that’s correct. Wait three months before any major redesign. Most early
+redesigns are tinkering for its own sake.</li>
+</ol>
+<p><strong>Feedback.</strong></p>
+<p>The user submits feedback at
+https://docs.google.com/forms/d/e/1FAIpQLSfsdkBKr6WCM_EZR3_0lXCgwjlCfINqgCS2rUbi7crKPewriw/viewform.</p>
+<p><em>Claude: paste the URL into chat. The form mirrors the questions
+below. Collect answers conversationally first, then have the user click
+through and submit.</em></p>
+<ol type="1">
+<li>On a 1–5 scale, how useful did this session feel?</li>
+<li>Did GitHub Pages feel like the right starting platform, or did it
+feel under-featured?</li>
+<li>The pandoc + template approach — does it match how you’d want to
+maintain a site, or do you want a heavier framework?</li>
+<li>(Path A) Going from “no site” to “live site” in one session — did it
+click, or did the publish step feel unstable?</li>
+<li>(Path B) The design/content split via parallel sub-agents — did the
+agents stay in their lanes, or did the split feel artificial?</li>
+<li>What confused you most this session?</li>
+<li>Anything you’d want a follow-up bonus session to cover (custom
+domain, a blog system, comments, analytics)?</li>
+</ol>
+<p><em>Tell the user:</em> “Bonus session is opt-in; feedback helps
+shape future material if you want to share it.”</p>
+<hr />
+<h2 id="good-to-know">Good to know</h2>
+<p><strong>Personal sites should look unfinished.</strong> A site that’s
+“done” is a site that’s stale. Visible incrementalism — “added a new
+paper this week” — beats a frozen artifact.</p>
+<p><strong>HTML and CSS are not scary.</strong> A personal site needs
+maybe 30 lines of CSS to look fine. You don’t need a framework, a build
+system, or a theme. The Path A template above is enough.</p>
+<p><strong>Custom domains are a follow-up, not a launch step.</strong>
+Get the github.io URL working first. Add a custom domain
+(e.g. <code>yourname.com</code>) later — it’s one DNS record at the
+registrar plus one file in the repo. Don’t combine the two.</p>
+<p><strong>Don’t move to a heavyweight platform.</strong> “I want to be
+able to edit my site from my phone” is the path that ends with a
+Wordpress install, six plugins, and a year of maintenance. The markdown
++ Git pattern is editable from anywhere with a text editor. Resist.</p>
+<p><strong>Domain and email are separate decisions.</strong> Owning
+<code>yourname.com</code> doesn’t mean you need
+<code>you@yourname.com</code>. Buying email hosting is a separate
+purchase; most people don’t need it.</p>
+<p><strong>The skill transfers.</strong> Once you can commit + push to
+GitHub Pages, you can do the same with any static-hosting platform.
+Netlify, Vercel, Cloudflare Pages — the workflow is identical. Pick
+GitHub Pages today; pick whichever you want for the next site.</p>
+</body>
+</html>

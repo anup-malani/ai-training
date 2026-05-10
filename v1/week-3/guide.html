@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.3</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="session-1.3-two-terminals-and-headless-agents">Session 1.3: Two
+Terminals and Headless Agents</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/cms-ai-training</code> and hand it this guide.</p>
+<p>Posture: <strong>public and synthetic data only.</strong> Today’s
+example uses a public Federal Register comment docket — that’s fine.
+Anything you’d actually receive at the office is not, even if it’s
+adjacent.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through the assignments. Peer-tone.
+Reinforce posture only when the user drifts.</em></p>
+<p><em>Design: Assignment 1 revisits the Session 1.2 round-trip — same
+shape, slightly harder document. Assignment 2 introduces the
+two-terminal pattern and headless agents (<code>claude -p</code>). The
+bigger frame: the user stops being the bottleneck because Claude can run
+jobs while the user works on something else.</em></p>
+<hr />
+<h2
+id="assignment-1-revisit-round-trip-on-a-federal-register-notice-15-minutes">Assignment
+1: Revisit — Round-Trip on a Federal Register Notice (15 minutes)</h2>
+<p><em>Claude: open with: “Last session you drafted a synthesis memo
+from an NCD. Today, same pattern, harder source — a Federal Register
+notice. Federal Register text is denser and more legalistic; the
+round-trip habit pays off more, not less.”</em></p>
+<p>Pick a recent (public) Federal Register CMS notice — proposed rule,
+final rule, or notice with comment period. URL is fine; the user doesn’t
+need to download.</p>
+<pre><code>Fetch the Federal Register notice at &lt;URL&gt;. Save the full text to ~/cms-ai-training/fr-source.md.</code></pre>
+<p>Then the round-trip the user learned in Session 1.2:</p>
+<pre><code>Read ~/cms-ai-training/fr-source.md. Draft a one-page synthesis memo (hypothetical exercise) with: what&#39;s proposed, who it affects, the comment period dates, and the three substantive questions CMS is asking the public to weigh in on. Save to ~/cms-ai-training/fr-memo.md.</code></pre>
+<pre><code>pandoc ~/cms-ai-training/fr-memo.md --reference-doc=~/cms-ai-training/templates/memo-template.docx -o ~/cms-ai-training/fr-memo.docx</code></pre>
+<p><em>Claude: don’t dwell. The point is fluency. If the user can do the
+round-trip in 15 minutes without re-reading the Session 1.2 guide, the
+habit is forming.</em></p>
+<hr />
+<h2
+id="assignment-2-two-terminals-and-headless-agents-40-minutes">Assignment
+2: Two Terminals and Headless Agents (40 minutes)</h2>
+<p><em>Hook:</em></p>
+<p>“While you draft a memo in this terminal, send Claude to a second
+terminal to summarize an entire comment docket — hundreds of public
+comments — in the background. Come back to a structured summary while
+your draft is still in progress. The goal isn’t to do two things at
+once; the goal is for Claude to do one of the things while you do the
+other.”</p>
+<hr />
+<h3 id="what-headless-mode-is">What headless mode is</h3>
+<p>Two modes for Claude Code:</p>
+<ul>
+<li><strong>Interactive</strong> — what the user’s been doing. One
+conversation, the user’s present, Claude asks clarifying questions.</li>
+<li><strong>Headless</strong> (<code>claude -p "prompt"</code>) — Claude
+executes a task to completion with no human in the loop, then exits.
+Output goes to a file (or stdout). The user reads it when the user’s
+ready.</li>
+</ul>
+<p>Headless plus a second terminal is the foundation of every workflow
+in this curriculum from here forward.</p>
+<hr />
+<h3 id="step-1-open-two-terminals-5-minutes">Step 1: Open two terminals
+(5 minutes)</h3>
+<p>In iTerm2: <code>Cmd+D</code> for vertical split. Left half is their
+“working” terminal. Right half is for background agents.</p>
+<p>Left:</p>
+<pre><code>cd ~/cms-ai-training
+claude</code></pre>
+<p>Right:</p>
+<pre><code>cd ~/cms-ai-training</code></pre>
+<p>(No <code>claude</code> in the right one — the user will launch
+headless jobs there.)</p>
+<hr />
+<h3 id="step-2-first-headless-job-15-minutes">Step 2: First headless job
+(15 minutes)</h3>
+<p>A real, public test case: regulations.gov comment dockets are public.
+Pick a recent CMS rule with public comments — or use the same Federal
+Register notice from Assignment 1.</p>
+<p>In the right terminal:</p>
+<pre><code>claude -p &quot;Fetch the comment docket for CMS docket &lt;DOCKET-ID&gt; from regulations.gov (public). For each of the first 30 comments, extract: commenter type (individual / org / industry / advocacy), one-sentence summary of position, and whether they support, oppose, or are neutral on the proposed rule. Output as a markdown table at ~/cms-ai-training/comments-summary.md.&quot; &gt; ~/cms-ai-training/agent-run.log 2&gt;&amp;1 &amp;
+echo &quot;Agent PID: $!&quot;</code></pre>
+<p><em>Claude: walk them through what each piece does — <code>-p</code>
+is non-interactive, the prompt is the job,
+<code>&gt; file 2&gt;&amp;1</code> redirects stdout and stderr,
+<code>&amp;</code> backgrounds it, <code>$!</code> is the PID. The user
+can <code>kill &lt;PID&gt;</code> if it goes sideways.</em></p>
+<p>While that runs, in the left terminal — keep working. Ask Claude to
+extend the synthesis memo from Assignment 1 with a paragraph on the
+public comment landscape. The user’s literally doing the work the agent
+will inform, in parallel with the agent doing the lookup.</p>
+<hr />
+<h3 id="step-3-read-the-output-10-minutes">Step 3: Read the output (10
+minutes)</h3>
+<p>When the right-terminal prompt returns, the agent is done.</p>
+<pre><code>cat ~/cms-ai-training/comments-summary.md | head -50</code></pre>
+<p>Then bring it into the interactive session:</p>
+<pre><code>Read ~/cms-ai-training/comments-summary.md. Summarize the comment landscape in 4 bullets — who&#39;s saying what, where the genuine disagreement is, and any commenter type that&#39;s underrepresented relative to who&#39;s affected.</code></pre>
+<p><em>Claude: review with the user. Be honest about quality — headless
+agents on public dockets get the obvious stuff right and miss nuance.
+The right framing: this is excellent for </em>first-pass triage on
+volume<em>. It’s not a substitute for reading the comments that matter.
+But it tells them which ones matter.</em></p>
+<hr />
+<h3 id="step-4-structured-data-output-10-minutes">Step 4:
+Structured-data output (10 minutes)</h3>
+<p>The same job, but with JSON output for downstream tooling:</p>
+<pre><code>claude -p &quot;Same comment docket. Output as a JSON array, one object per comment, with fields: commenter_id, commenter_type, position (support|oppose|neutral|mixed), confidence (high|medium|low), one_line_summary.&quot; --output-format json &gt; ~/cms-ai-training/comments.json 2&gt;&amp;1 &amp;</code></pre>
+<p>When done:</p>
+<pre><code>cat ~/cms-ai-training/comments.json | python3 -m json.tool | head -40</code></pre>
+<p>JSON is the foundation of building tools on top of Claude. Session
+1.6 turns this kind of pattern into a custom CLI tool. Today, just
+notice that the same task can produce structured data ready for further
+processing.</p>
+<hr />
+<h3 id="step-5-two-agents-in-parallel-bonus-if-time">Step 5: Two agents
+in parallel (bonus, if time)</h3>
+<p>Run two headless jobs at once in the right terminal:</p>
+<pre><code>claude -p &quot;Same docket. Identify the three most substantive technical critiques of the proposed rule (specific provisions, specific evidence). One paragraph each.&quot; &gt; ~/cms-ai-training/critiques.md 2&gt;&amp;1 &amp;
+
+claude -p &quot;Same docket. Identify the three most substantive supportive comments — what specific evidence or experience are they citing? One paragraph each.&quot; &gt; ~/cms-ai-training/support.md 2&gt;&amp;1 &amp;</code></pre>
+<p>Two PIDs printed. Two backgrounded jobs. Wait for both. Read both.
+The pattern is: when work decomposes into independent jobs, fan them
+out. The user’s not the bottleneck.</p>
+<hr />
+<h2 id="wrapping-up-session-1.3">Wrapping Up Session 1.3</h2>
+<ol type="1">
+<li><p><strong>Update CLAUDE.md.</strong> Add: “Two-terminal pattern:
+left = interactive, right = headless agents (<code>claude -p</code>).
+Output redirected to files; JSON output via
+<code>--output-format json</code>.”</p></li>
+<li><p><strong>Submit feedback.</strong></p>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show them the prefilled URL and have them click Submit. If
+anything about prefill fails — wrong entry ID, encoding issue, anything
+— fall back to the <strong>bare form URL</strong> and have them fill it
+out manually. The form is the only delivery channel; no email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p>https://docs.google.com/forms/d/e/1FAIpQLSeucRvf8DozJmBpoWV3hoh–RGfJdoJU-k_LfcHJDgRoGVeUw/viewform</p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLSeucRvf8DozJmBpoWV3hoh--RGfJdoJU-k_LfcHJDgRoGVeUw/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.624308760={NAME}&amp;entry.557155433={USEFULNESS_1_5}&amp;entry.494223910={ROUND_TRIP}&amp;entry.855147644={MCP_FLUENCY}&amp;entry.709144165={TOOL_SURPRISE}&amp;entry.2120561189={HYPOTHETICAL_FOOTER}&amp;entry.1907654308={BETTER}&amp;entry.1652597942={CONFUSING}&amp;entry.99498798={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.624308760</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.557155433</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{ROUND_TRIP}</code></td>
+<td><code>entry.494223910</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Round-trip pattern reaction</td>
+</tr>
+<tr>
+<td><code>{MCP_FLUENCY}</code></td>
+<td><code>entry.855147644</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>cms-coverage practice fluency</td>
+</tr>
+<tr>
+<td><code>{TOOL_SURPRISE}</code></td>
+<td><code>entry.709144165</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Which tool surprised most</td>
+</tr>
+<tr>
+<td><code>{HYPOTHETICAL_FOOTER}</code></td>
+<td><code>entry.2120561189</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Hypothetical-exercise footer feedback</td>
+</tr>
+<tr>
+<td><code>{BETTER}</code></td>
+<td><code>entry.1907654308</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What would have made session better</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.1652597942</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>What’s confusing right now</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.99498798</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<p><strong>Session 1.3 Survey</strong> (Claude collects, fills the
+form):</p>
+<ol type="1">
+<li>Overall usefulness (1–5).</li>
+<li>Two-terminal pattern — natural or awkward in iTerm2?</li>
+<li>Headless agents on a public docket — useful first-pass triage, or
+did the output disappoint?</li>
+<li>Did running two parallel agents click as a workflow, or did it feel
+like overkill?</li>
+<li>Where in your real (future, on-developer-laptop) work does headless
+mode pay off most?</li>
+<li>What was confusing today?</li>
+<li>What do you want to cover next session?</li>
+<li>Anything Anup should hear? (free-text)</li>
+</ol>
+<hr />
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ol type="1">
+<li><p><strong>Run one headless agent a day on a public source.</strong>
+Federal Register notice, public comment docket, MedPAC chapter, public
+CMS data file. Ten minutes of setup; Claude does the work; you read the
+output.</p></li>
+<li><p><strong>Two-terminal habit.</strong> When you sit down at iTerm2
+this week, your default should be <code>Cmd+D</code> first, then start
+working. The split is the workflow.</p></li>
+<li><p><strong>JSON output once.</strong> Run one headless job with
+<code>--output-format json</code>. Look at the result. Notice how it’s
+ready to be loaded by Python. That’s the bridge to Session 1.6.</p></li>
+</ol>
+</body>
+</html>

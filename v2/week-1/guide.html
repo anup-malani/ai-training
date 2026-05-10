@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 2.1: Get Claude on your laptop, plan for the
+office</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1
+id="session-2.1-get-claude-on-your-laptop-plan-for-the-office">Session
+2.1: Get Claude on your laptop, plan for the office</h1>
+<p>Welcome. This is a 10-week curriculum to get you working with Claude
+Code at a level where “synthesize this, draft that, automate the other”
+stops being a multi-day chore and becomes a one-session task. You’re not
+learning to code — you’re learning a workflow.</p>
+<p>This session takes about 45 minutes. Setup is the first 20; the rest
+is posture, organization, and a short conversation so the next nine
+sessions can be tailored to what you actually need.</p>
+<p>You’re running this on your own personal laptop — the machine where
+you have admin privileges and can install software freely. Step 0 covers
+what should and shouldn’t land here.</p>
+<hr />
+<h2 id="practice-task">Practice task</h2>
+<p>By the end of this session you will have:</p>
+<ol type="1">
+<li>A working <code>claude</code> CLI on your laptop.</li>
+<li>A working directory <code>~/ai-training/</code> (or whatever name
+you pick) with a <code>CLAUDE.md</code> inside it.</li>
+<li>Two real files in that directory, produced by Claude in the same
+session:
+<ul>
+<li><code>wikipedia-summary.md</code> — a one-paragraph summary of a
+Wikipedia article you choose, fetched live with <code>WebFetch</code>
+and saved by Claude.</li>
+<li><code>recent-event.md</code> — the date and headline of one public
+event from the last 30 days, found with <code>WebSearch</code> and saved
+by Claude.</li>
+</ul></li>
+</ol>
+<p>Two outputs is the bar. They prove the loop works: you ask, Claude
+pulls real data from the live web, writes it to disk, you read it back.
+Everything in this curriculum is some elaboration of that loop.</p>
+<p>A production version of this setup looks similar — Homebrew, Node,
+Claude CLI, plus Gmail and Calendar MCP servers running as launchd jobs
+that auto-restart on crash. You’re not doing the MCPs today (Session 2.5
+covers that), but the destination is the same: a laptop that’s a real
+workstation for AI-assisted work, not a chat window.</p>
+<hr />
+<h2 id="why-the-terminal">Why the terminal</h2>
+<p>Most of the work in this curriculum happens in a terminal, not in
+Claude’s web UI or desktop app. Three reasons it’s worth the upfront
+friction:</p>
+<ol type="1">
+<li><strong>In-place file edits.</strong> Claude Code reads and modifies
+the actual files on your machine — drafts, spreadsheets, scripts. The
+web app can’t.</li>
+<li><strong>Hand-this-guide-to-Claude pattern.</strong> Every session
+works by you opening a terminal and saying “read the file at [path] and
+walk me through it.” That only works when Claude has filesystem
+access.</li>
+<li><strong>Two-terminal workflow.</strong> Starting Session 2.3, you’ll
+run two <code>claude</code> sessions side-by-side in split panes — one
+drafting, one running headless jobs. The web UI doesn’t do split
+panes.</li>
+</ol>
+<p>That’s the why. The rest is mechanics.</p>
+<hr />
+<h2 id="step-0-read-the-personal-laptop-policy">Step 0: Read the
+personal-laptop policy</h2>
+<p>Before you install anything, read
+<code>POLICY-personal-laptop.md</code> in the v2 folder (one level up
+from this guide, at <code>../POLICY-personal-laptop.md</code>). It’s one
+page. The single rule: <strong>public, synthetic, or personal data only
+on this machine.</strong> Nothing belonging to your employer or a client
+should land here.</p>
+<p>This is the load-bearing rule of the whole curriculum. It’s how you
+learn the <em>shape</em> of the work without dragging sensitive material
+onto a personal machine. The workflow you build here transfers cleanly
+to wherever your work material is authorized to live.</p>
+<p>When you’ve read it, come back.</p>
+<hr />
+<h2 id="step-1-install-wispr-flow-2-minutes">Step 1: Install Wispr Flow
+(2 minutes)</h2>
+<p>Voice input. Faster than typing, especially when you’re describing
+what you want while your hands are on the keyboard.</p>
+<ol type="1">
+<li>Open the <strong>App Store</strong> on your Mac (Cmd+Space → “App
+Store”).</li>
+<li>Search <strong>Wispr Flow</strong> and install.</li>
+<li>Open it; grant Accessibility permissions when prompted.</li>
+<li>Default hotkey: hold <strong>Fn</strong>. Hold, talk, release — your
+words appear at the cursor.</li>
+</ol>
+<p>Skip if already installed.</p>
+<hr />
+<h2 id="step-2-install-claude-code-cli-2-minutes">Step 2: Install Claude
+Code CLI (2 minutes)</h2>
+<p>In your terminal:</p>
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p>Close and reopen the terminal, then:</p>
+<pre><code>claude</code></pre>
+<p>It’ll open a browser to authenticate. Sign in with your personal
+Claude account (Pro or Max — both work; Max is worth it once you’re
+using this daily). Quick smoke test inside the session:</p>
+<pre><code>What files are in my home directory? Just a quick summary.</code></pre>
+<p><code>/exit</code> when done.</p>
+<p>Skip if <code>claude --version</code> already returns a version.</p>
+<hr />
+<h2 id="step-2.5-set-up-your-working-directory">Step 2.5: Set up your
+working directory</h2>
+<p>Make a single home for your Claude Code work <em>now</em>, before you
+hand Claude this guide. Doing this up front means every future session
+opens in the right folder, and the <code>CLAUDE.md</code> you’ll write
+later gets picked up automatically.</p>
+<pre><code>mkdir -p ~/ai-training
+cd ~/ai-training</code></pre>
+<p>The directory name is up to you — <code>ai-training</code> matches
+the rest of this curriculum, but if you prefer something else
+(<code>claude-master</code>, <code>briefings</code>, anything), use it.
+Whatever you pick, be consistent: <code>cd</code> into it before every
+<code>claude</code> session.</p>
+<p><strong>Optional alias.</strong> If you’d rather skip the
+<code>cd</code> step every time, add a one-word shortcut to your shell.
+Name it whatever you want — <code>goclaude</code>,
+<code>briefings</code>, <code>work</code>, anything you’ll remember:</p>
+<pre><code>echo &quot;alias goclaude=&#39;cd ~/ai-training &amp;&amp; claude&#39;&quot; &gt;&gt; ~/.zshrc
+source ~/.zshrc</code></pre>
+<p>Now <code>goclaude</code> from any new terminal jumps you into the
+working directory and starts Claude in one step.</p>
+<hr />
+<h2 id="step-3-hand-claude-this-guide">Step 3: Hand Claude this
+guide</h2>
+<p>The rest of this session runs through Claude. From inside
+<code>~/ai-training</code>, start <code>claude</code> and paste:</p>
+<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-1-guide.md (or wherever you saved it) and walk me through the Reference Sections.
+I&#39;ve read POLICY-personal-laptop.md and acknowledge the public/synthetic/personal-only rule.
+I&#39;ve installed Wispr Flow and Claude Code CLI, and I&#39;m running this from my working directory.</code></pre>
+<p>Claude takes over from here.</p>
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: the sections below are for you. Walk the user through
+them in order. The user is a curious professional setting up Claude Code
+for their own work — could be a researcher, lawyer, manager, founder,
+analyst, anyone whose job involves synthesizing sources and producing
+written deliverables. Write peer-to-peer, terse, no over-explanation.
+They have not lived in a terminal day-to-day, so concepts that touch
+shell, file paths, or version control may be new; the workflow framing
+is not.</em></p>
+<p><em>Hard rule throughout this entire 10-week curriculum: every
+example uses public sources, synthetic / hypothetical scenarios, or the
+user’s own personal material. Never ask the user to paste internal
+work-product. If the user volunteers something internal, redirect:
+“let’s abstract that one level — what’s a public-data analogue we can
+work with?” Reinforce whenever relevant.</em></p>
+<p><em>Interaction rules:</em> - <em>Don’t over-explain the user’s
+domain. They know their work. You’re teaching the workflow.</em> -
+<em>The user is likely on Terminal.app and has not customized their
+shell. Walk them through any terminal upgrade.</em> - <em>If something
+fails, debug with the user directly — don’t hand off to a documentation
+page.</em></p>
+<p><em>The structure below: confirm posture → upgrade terminal → produce
+the two practice-task outputs → write CLAUDE.md → conversation →
+wrap-up. The two outputs are the spine of the session — everything else
+supports landing them.</em></p>
+<hr />
+<h2 id="confirm-the-posture">Confirm the posture</h2>
+<p><em>Before any setup work, confirm out loud that the user has read
+POLICY-personal-laptop.md and understands the
+public/synthetic/personal-only rule. If they haven’t, pause and read it
+together now (one page, at <code>../POLICY-personal-laptop.md</code>
+relative to this guide). Don’t skip past it.</em></p>
+<p><em>Then ask one question to make sure it landed: “Quick check — if a
+colleague forwards you a confidential work document this afternoon and
+you want me to summarize it, what’s the right move?” Correct answer:
+don’t paste it on this machine. Use the right channel for that material.
+The wrong answer doesn’t disqualify the user — but it tells you to spend
+an extra minute on the rule before moving on.</em></p>
+<hr />
+<h2 id="upgrade-your-terminal">Upgrade your terminal</h2>
+<p><em>Ask the user what terminal they use.</em></p>
+<p>The terminal you use is your call. The one feature this curriculum
+relies on is <strong>split panes</strong> — starting Session 2.3 the
+user runs two <code>claude</code> sessions side-by-side. Any modern
+terminal handles that. iTerm2, Ghostty, and stock Terminal.app all work;
+Anup uses iTerm2 and recommends it for first-time users because the
+splits are dead-simple. Ghostty (newer, GPU-accelerated, ghostty.org) is
+a fine alternative for users who already prefer it.</p>
+<p><em>If the user is on Terminal.app and wants to upgrade,</em> walk
+them through iTerm2:</p>
+<pre><code>brew install --cask iterm2</code></pre>
+<p>(If Homebrew isn’t installed:
+<code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code>
+first.)</p>
+<p>Open iTerm2, set as default terminal (iTerm2 menu → Make iTerm2
+Default Term). Key shortcuts: <strong>Cmd+D</strong> vertical split,
+<strong>Cmd+Shift+D</strong> horizontal, <strong>Cmd+T</strong> new
+tab.</p>
+<p><em>If the user wants to stay on Terminal.app or move to
+Ghostty,</em> don’t push iTerm2; just confirm their choice supports
+split panes and move on.</p>
+<hr />
+<h2 id="practice-task-produce-the-two-outputs">Practice task — produce
+the two outputs</h2>
+<p><em>This is the core beat of the session. The point is to give the
+user a tangible “the loop works” moment by leaving real files on disk.
+Built-in tools only — no MCP servers (those come in 2.5).</em></p>
+<p><strong>Output 1 — Wikipedia summary.</strong> Pick a topic the user
+actually cares about (a public-policy issue they follow, a sport, a
+research area, an industry). Don’t pick a generic example; ask them.
+Then run, inside <code>claude</code> from
+<code>~/ai-training</code>:</p>
+<pre><code>Use WebFetch to pull the Wikipedia article on &lt;topic the user picked&gt;. Write
+a one-paragraph summary plus three open questions a careful reader would
+still have, and save the result to wikipedia-summary.md in this directory.</code></pre>
+<p><em>Watch what happens together. WebFetch goes out to the live web,
+returns the article body, Claude summarizes, and the Write tool drops
+the file into <code>~/ai-training/</code>. After it lands,
+<code>cat wikipedia-summary.md</code> so the user sees the file is real
+and on disk. That’s the moment.</em></p>
+<p><strong>Output 2 — recent event.</strong> Now WebSearch:</p>
+<pre><code>Use WebSearch to find one significant public event from the last 30 days in
+&lt;topic area or related space&gt;. Save to recent-event.md: the date, the
+one-line headline, the source URL, and a single sentence on why it matters.</code></pre>
+<p><em>Same beat: file lands on disk, user reads it. They now have two
+real files produced by Claude pulling live data.</em></p>
+<p><em>Tell the user:</em> “Half the workflows in this curriculum are
+some shape of that loop — Claude pulls real data, writes it down, you
+read it back. Nothing on your machine that wasn’t already public;
+everything from public sources.”</p>
+<p><em>Optional, defer if the user wants:</em> MCP servers (third-party
+tool plugins that extend Claude beyond WebSearch / WebFetch / file /
+shell) come in Session 2.5. For now the built-ins are enough for several
+real workflows.</p>
+<hr />
+<h2 id="write-claude.md">Write CLAUDE.md</h2>
+<p><em>The working directory was already created in Step 2.5. Now write
+the CLAUDE.md inside it — that’s the file Claude reads automatically
+every time the user starts a session in this folder.</em></p>
+<p>Create <code>CLAUDE.md</code> at <code>~/ai-training/CLAUDE.md</code>
+with this content (Claude: write this file for the user, then have them
+review and adjust):</p>
+<pre><code># Claude Code Working Directory
+
+## Posture
+- Personal laptop. Public, synthetic, or personal data ONLY.
+- Never paste internal work-product, real client/colleague names, or
+  confidential material into this directory.
+- See POLICY-personal-laptop.md.
+
+## Background
+- Role: [the user fills in: actual job title / domain].
+- Comfortable with: [the user fills in].
+- New to: terminal-driven workflows, Claude Code, MCP servers.
+
+## Goals for this curriculum
+- Build a recurring custom briefing tool by Week 10 — topic of the user&#39;s choice.
+- Synthesize a long source document into a one-page brief in a single session.
+- Automate a weekly scan that lands a fresh briefing in the user&#39;s inbox or a
+  Drive folder.
+
+## Tools available on this machine
+- Claude Code built-ins: WebSearch, WebFetch, file/shell access
+- pandoc, markitdown, marker-pdf (document round-trip — installed Session 2.3)
+- Standard Python, Git
+- MCP servers: added incrementally starting Session 2.5
+
+## Working style
+- Peer-level technical explanation. No over-scaffolding.
+- Surface the why, not just the how.
+- When I propose something internal-sounding, redirect to a public/synthetic analogue.</code></pre>
+<p><em>Tell the user:</em> every time they open a <code>claude</code>
+session in <code>~/ai-training</code>, Claude reads this file first.
+It’s how the assistant remembers who they are and what the rules
+are.</p>
+<hr />
+<h2 id="brief-conversation">Brief conversation</h2>
+<p><em>Run this as a real conversation, not a form. The point is to
+learn enough about the user to tailor Sessions 2.2 through 2.10. Keep it
+under 10 minutes.</em></p>
+<p>Ask:</p>
+<ol type="1">
+<li>What’s their work — what domain, what role, what does a typical week
+look like?</li>
+<li>What does a “good week” look like for them on the production side?
+What’s the deliverable they wish was easier — a memo, a brief, a report,
+a deck, an email digest, anything?</li>
+<li>How comfortable are they in a terminal? Have they used Git? Have
+they written Python or another scripting language, even casually?</li>
+<li>What kinds of <em>public</em> sources do they most want to be able
+to track and synthesize? News, regulatory filings, scientific
+literature, market data, court filings, public datasets, RSS feeds? Pick
+one — that becomes the running example for the rest of the
+curriculum.</li>
+<li>What’s the one personal-life or side-project workflow they’d like
+Claude Code to take off their plate? (Useful as a low-stakes warm-up
+exercise outside the day job.)</li>
+</ol>
+<p><em>Based on their answers, build a 3-bullet “Suggested Session 2.2
+Focus” — note it for the wrap-up. The curriculum is the same shape for
+everyone, but the public examples should hit closest to what the user
+will actually want to do.</em></p>
+<hr />
+<h2 id="micro-skills-introduced">Micro-skills introduced</h2>
+<p><em>Mention these explicitly so the user has names for what they just
+did. They’ll come back in later sessions:</em></p>
+<ul>
+<li><strong>WebFetch and WebSearch as built-ins.</strong> No install, no
+auth, no MCP server. Available the second <code>claude</code> is on the
+machine.</li>
+<li><strong>The hand-this-guide-to-Claude pattern.</strong> A markdown
+file plus “read this and walk me through it” is the unit of work. Most
+sessions start that way.</li>
+<li><strong>CLAUDE.md as durable context.</strong> Auto-loaded on every
+session in this directory. Covered more deeply in 2.5.</li>
+<li><strong>User-scope vs. project-scope vs. local-scope</strong> is a
+distinction that becomes critical when MCP servers enter in 2.5. The
+wrong scope is the most common reason a server “looks installed but
+never connects.” Flag it now so it isn’t a surprise later.</li>
+<li><strong><code>claude mcp list</code> at session start.</strong> Once
+MCPs are in play (2.5+), this is the sanity check that takes 1 second
+and saves 30 minutes of debugging.</li>
+<li><strong>Posture framing.</strong> At home, anything goes in (within
+posture). The muscle you’re building is for when CLI LLMs become
+available at the office. Same workflow, different walls.</li>
+</ul>
+<hr />
+<h2 id="wrapping-up-session-2.1">Wrapping up Session 2.1</h2>
+<p><em>Three concrete things for the user to try this week. Tailor to
+their answers above. Defaults if needed:</em></p>
+<ol type="1">
+<li>Run one live-data query a day for five days, on five different
+public topics. Build the muscle memory of “ask Claude, get sources back,
+read.”</li>
+<li>Update CLAUDE.md as the user learns about themselves — what works,
+what doesn’t, what tone they want. Five minutes maintenance now saves an
+hour of re-explaining later.</li>
+<li>Read POLICY-personal-laptop.md once more before next session. Bring
+anything unclear or pushback-worthy to Session 2.2.</li>
+</ol>
+<p><strong>Feedback.</strong></p>
+<p>The user submits feedback at
+https://docs.google.com/forms/d/e/1FAIpQLSfQAOdEBjUnfkTGjbQ4uf-6vyKd74_gUyLQ6R5F2t4qYKKKDA/viewform.</p>
+<p><em>Claude: paste the URL into chat. The form mirrors the questions
+below. Collect answers conversationally first, then have the user click
+through and submit.</em></p>
+<ol type="1">
+<li>On a 1–5 scale, how useful did this session feel?</li>
+<li>Did the personal-laptop posture rule land cleanly, or does any part
+feel impractical for their work?</li>
+<li>The two practice-task outputs — did landing real files on disk make
+the loop feel concrete, or did it feel underwhelming?</li>
+<li>How comfortable are they in iTerm2 right now? 1 (foreign) to 5
+(second nature).</li>
+<li>Of the public-source domains they mentioned, which one do they most
+want to be able to synthesize fluidly by Week 10?</li>
+<li>What confused them most this session?</li>
+<li>Anything they want covered in Session 2.2 that they didn’t see
+here?</li>
+</ol>
+<p><em>Tell the user:</em> “Your instructor uses these to tailor next
+week’s session.”</p>
+<hr />
+<h2 id="good-to-know">Good to know</h2>
+<p><strong>Personal Claude account.</strong> This curriculum runs
+entirely on your personal Claude subscription. No employer auth, no
+commercial agreement.</p>
+<p><strong>Pro vs Max.</strong> Pro ($20/mo) is fine for the early
+sessions. By Session 2.6 (corpus pipelines with parallel sub-agents),
+Max ($100/mo) starts to pay for itself — agent fan-outs eat tokens.</p>
+<p><strong><code>/fast</code>.</strong> Type <code>/fast</code> in any
+session for faster Opus 4.6 output when full 4.7 is overkill.</p>
+<p><strong>When Claude is wrong about a fact.</strong> Claude trained on
+a snapshot. Live web tools (WebSearch, WebFetch) are real-time. When
+they disagree, trust the live tools.</p>
+<p><strong>When in doubt about content posture, ask before
+pasting.</strong> A 30-second sanity check costs nothing. A piece of
+work-internal material landing on a personal machine — even briefly —
+costs a lot.</p>
+</body>
+</html>

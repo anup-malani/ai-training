@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1.8</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
+  code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Menlo, monospace; font-size: 14px; }
+  pre { background: #f4f4f4; padding: 14px 18px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; } pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; } th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; } th { background: #f4f4f4; font-weight: 600; }
+  hr { border: none; border-top: 1px solid #ddd; margin: 36px 0; } ul, ol { padding-left: 24px; } li { margin: 6px 0; } strong { font-weight: 600; }
+  blockquote { background: #eef6ff; border-left: 3px solid #4a9eff; padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<h1 id="session-1.8-scheduled-automation">Session 1.8: Scheduled
+Automation</h1>
+<p>About 60 minutes. Open a Claude Code session in
+<code>~/cms-ai-training</code> and hand it this guide.</p>
+<p>Posture: <strong>public and synthetic data only.</strong> The
+Monday-morning briefing you schedule today runs on public sources. When
+you migrate this to the developer laptop, the <em>workflow</em> carries
+over; the <em>content</em> still has to be public unless and until
+you’ve separately confirmed otherwise with leadership.</p>
+<hr />
+<hr />
+<h1 id="reference-sections">Reference Sections</h1>
+<p><em>Claude: walk the user through. By the end, briefing.py runs every
+Monday at 6am on their chosen public topic and lands a
+<code>.docx</code> in <code>~/cms-ai-training/briefings/auto/</code>
+before the user wakes up.</em></p>
+<hr />
+<h2 id="assignment-1-revisit-comments-pipeline-10-minutes">Assignment 1:
+Revisit — Comments Pipeline (10 minutes)</h2>
+<p><em>Claude: brief. “Fetch comments on a public docket via
+comments_fetch.py. Run them through your structured-extraction prompt
+from Session 1.7. Skim the output. Five minutes — keep the muscle
+warm.”</em></p>
+<hr />
+<h2
+id="assignment-2-schedule-briefing.py-with-launchd-40-minutes">Assignment
+2: Schedule briefing.py with launchd (40 minutes)</h2>
+<p><em>Hook:</em></p>
+<p>“Every Monday at 6am, your laptop runs briefing.py on your tracked
+public topic and lands a <code>.docx</code> in your briefings folder.
+You wake up, open the file, you have a leadership-quality posture brief
+on the past week’s public CMS activity. You did no work that morning.
+That’s the goal.”</p>
+<p><code>launchd</code> is macOS’s scheduler. Cron works too but launchd
+is the supported path on Mac and survives reboots cleanly.</p>
+<hr />
+<h3 id="step-1-wrap-briefing.py-in-a-shell-script-10-minutes">Step 1:
+Wrap briefing.py in a shell script (10 minutes)</h3>
+<p>A wrapper at
+<code>~/cms-ai-training/tools/run-monday-briefing.sh</code> that: - Sets
+PATH and any env vars needed. - Runs <code>briefing.py</code> with the
+right topic and output path. - Logs stdout/stderr to a file with
+timestamp. - Exits with the exit code of <code>briefing.py</code>.</p>
+<pre><code>Write ~/cms-ai-training/tools/run-monday-briefing.sh that:
+- Sources ~/.zshrc to get PATH and REGULATIONS_GOV_API_KEY (or just sets PATH explicitly).
+- cd ~/cms-ai-training
+- Runs python3 tools/briefing.py &quot;&lt;topic&gt;&quot; with --json-out for the run, output to briefings/auto/&lt;topic&gt;-&lt;date&gt;.docx.
+- Tees stdout and stderr to ~/cms-ai-training/logs/briefing-$(date +%Y%m%d).log.
+- exit $? at the end.
+
+Make it executable.</code></pre>
+<pre><code>chmod +x ~/cms-ai-training/tools/run-monday-briefing.sh
+~/cms-ai-training/tools/run-monday-briefing.sh   # smoke test</code></pre>
+<p>If the smoke test fails, fix it before scheduling. Cron failures at
+6am are demoralizing.</p>
+<hr />
+<h3 id="step-2-write-the-launchd-plist-10-minutes">Step 2: Write the
+launchd plist (10 minutes)</h3>
+<p>A plist at
+<code>~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist</code>:</p>
+<pre><code>Write a launchd plist at ~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist that:
+- Label: com.&lt;user&gt;.cms-monday-briefing
+- ProgramArguments: [&quot;/bin/bash&quot;, &quot;-l&quot;, &quot;-c&quot;, &quot;/Users/&lt;user&gt;/cms-ai-training/tools/run-monday-briefing.sh&quot;]
+- StartCalendarInterval: Monday at 06:00 local time (Weekday=2, Hour=6, Minute=0)
+- StandardOutPath / StandardErrorPath in ~/cms-ai-training/logs/launchd-out.log and launchd-err.log
+- RunAtLoad: false (we don&#39;t want it firing the moment we load it)</code></pre>
+<p><em>Claude: replace <code>&lt;user&gt;</code> with the actual macOS
+username the user uses. Confirm with them first.</em></p>
+<p>Load it:</p>
+<pre><code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist
+launchctl print gui/$(id -u)/com.&lt;user&gt;.cms-monday-briefing</code></pre>
+<p>The <code>print</code> should show the plist as loaded with the right
+schedule.</p>
+<hr />
+<h3 id="step-3-test-fire-5-minutes">Step 3: Test fire (5 minutes)</h3>
+<p>Don’t wait until Monday. Trigger it manually:</p>
+<pre><code>launchctl kickstart gui/$(id -u)/com.&lt;user&gt;.cms-monday-briefing</code></pre>
+<p>Watch the log file as it runs:</p>
+<pre><code>tail -f ~/cms-ai-training/logs/briefing-$(date +%Y%m%d).log</code></pre>
+<p>When done, open the resulting <code>.docx</code>. If it looks right,
+the schedule is real and the next Monday at 6am is going to land it for
+them.</p>
+<hr />
+<h3 id="step-4-failure-modes-and-observability-5-minutes">Step 4:
+Failure modes and observability (5 minutes)</h3>
+<p>Three things that will go wrong eventually, and the mitigation:</p>
+<ol type="1">
+<li><strong>API down or rate-limited.</strong> Wrap external calls in
+<code>briefing.py</code> with retry + exponential backoff. If still
+failing, write a single-line “FAILED” stub <code>.docx</code> so the
+user knows on Monday morning to look at the log instead of finding a
+missing file.</li>
+<li><strong>Network disconnected at scheduled time.</strong> Laptop on
+the couch, lid closed. launchd queues missed runs by default with
+<code>StartCalendarInterval</code> (it’ll run when the lid opens —
+though imperfectly). Worst case: the user runs <code>kickstart</code>
+manually.</li>
+<li><strong>Disk fills with logs.</strong> Add a logrotate-style cleanup
+at the top of <code>run-monday-briefing.sh</code>: delete logs older
+than 30 days.</li>
+</ol>
+<hr />
+<h3
+id="step-5-update-briefing.py-to-use-the-cms-coverage-whats_new_-tools-10-minutes">Step
+5: Update briefing.py to use the cms-coverage <code>whats_new_*</code>
+tools (10 minutes)</h3>
+<p>The Monday brief should focus on <em>what’s new</em> — not a static
+posture. Update <code>briefing.py</code>:</p>
+<pre><code>Plan-mode update to briefing.py:
+
+1. Add a --since flag (default: 7 days ago).
+2. When --since is set, before pulling NCDs/LCDs, call cms-coverage whats_new_national and whats_new_local for the relevant contractors and date range.
+3. Surface &quot;what&#39;s changed since &lt;date&gt;&quot; as the first section of the briefing — this is what the senior reader actually wants on Monday morning.
+4. Keep the full posture sections; demote them to context for any change flagged in section 1.</code></pre>
+<p>Run the test fire again with the new behavior. The brief should now
+read like a “here’s what’s new this week” digest, with full posture as
+backup material.</p>
+<hr />
+<h2
+id="assignment-3-one-more-schedule-a-daily-comment-scan-10-minutes-bonus">Assignment
+3: One More Schedule — A Daily Comment Scan (10 minutes, bonus)</h2>
+<p>If time and interest: a second launchd plist that runs
+<code>comments_fetch.py</code> daily at noon on a tracked public docket
+and writes a JSON snapshot. Use the same wrapper-script pattern. By the
+end of a comment period, the user has a daily series of structured
+snapshots the user can diff to see what new comments came in each
+day.</p>
+<p>This isn’t building a new tool — it’s reusing
+<code>comments_fetch.py</code> (Session 1.7) with a daily schedule. The
+pattern is the takeaway: <strong>launchd plus existing tools = recurring
+intelligence</strong>, with no new code.</p>
+<hr />
+<h2 id="wrapping-up-session-1.8">Wrapping Up Session 1.8</h2>
+<ol type="1">
+<li><p><strong>Update CLAUDE.md.</strong> Add: “Scheduled automation:
+~/Library/LaunchAgents/com.<user>.cms-monday-briefing.plist runs
+run-monday-briefing.sh every Monday at 06:00. Logs at
+~/cms-ai-training/logs/. briefing.py now uses –since for change-focused
+briefings via cms-coverage whats_new_*. Test fire: launchctl kickstart
+gui/$(id -u)/com.<user>.cms-monday-briefing.”</p></li>
+<li><p><strong>Submit feedback.</strong></p>
+<p><strong>Feedback survey.</strong></p>
+<p><em>Claude: collect the user’s answers in the chat first. Then build
+a prefilled URL by taking the <strong>prefill template</strong> below
+and substituting each <code>{PLACEHOLDER}</code> with the URL-encoded
+answer. Show them the prefilled URL and have them click Submit. If
+anything about prefill fails — wrong entry ID, encoding issue, anything
+— fall back to the <strong>bare form URL</strong> and have them fill it
+out manually. The form is the only delivery channel; no email.</em></p>
+<p><strong>Bare form URL (manual-entry fallback — always
+works):</strong></p>
+<p>https://docs.google.com/forms/d/e/1FAIpQLScmrNY29oi8cpnzjBsuLa21daormOAm6GRicXP_KBzsx7q0NA/viewform</p>
+<p><strong>Prefill template</strong> (substitute
+<code>{PLACEHOLDER}</code> slots, URL-encode each value):</p>
+<pre><code>https://docs.google.com/forms/d/e/1FAIpQLScmrNY29oi8cpnzjBsuLa21daormOAm6GRicXP_KBzsx7q0NA/viewform?usp=pp_url&amp;emailAddress={EMAIL}&amp;entry.2071119627={NAME}&amp;entry.910325658={USEFULNESS_1_5}&amp;entry.1462599958={FED_REGISTER_API}&amp;entry.1378512999={REGS_GOV_INGEST}&amp;entry.1140955496={PROMPT_INJECTION}&amp;entry.1275342058={ARCH_RULE}&amp;entry.1368278822={CONFUSING}&amp;entry.53310205={AUTOMATION_WISH}&amp;entry.737863794={FREE_TEXT}</code></pre>
+<p><strong>Question → entry ID mapping:</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Entry ID</th>
+<th>Type</th>
+<th>Required</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{EMAIL}</code></td>
+<td><code>emailAddress</code></td>
+<td>email</td>
+<td>yes</td>
+<td>Your email</td>
+</tr>
+<tr>
+<td><code>{NAME}</code></td>
+<td><code>entry.2071119627</code></td>
+<td>short text</td>
+<td>yes</td>
+<td>Your name</td>
+</tr>
+<tr>
+<td><code>{USEFULNESS_1_5}</code></td>
+<td><code>entry.910325658</code></td>
+<td>scale 1–5</td>
+<td>yes</td>
+<td>Overall usefulness 1-5</td>
+</tr>
+<tr>
+<td><code>{FED_REGISTER_API}</code></td>
+<td><code>entry.1462599958</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Federal Register API reaction</td>
+</tr>
+<tr>
+<td><code>{REGS_GOV_INGEST}</code></td>
+<td><code>entry.1378512999</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>regulations.gov comment ingestion reaction</td>
+</tr>
+<tr>
+<td><code>{PROMPT_INJECTION}</code></td>
+<td><code>entry.1140955496</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Prompt-injection material reaction</td>
+</tr>
+<tr>
+<td><code>{ARCH_RULE}</code></td>
+<td><code>entry.1275342058</code></td>
+<td>paragraph</td>
+<td>yes</td>
+<td>Split fetch/summarize/send rule reaction</td>
+</tr>
+<tr>
+<td><code>{CONFUSING}</code></td>
+<td><code>entry.1368278822</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Confusing parts</td>
+</tr>
+<tr>
+<td><code>{AUTOMATION_WISH}</code></td>
+<td><code>entry.53310205</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>One CMS pipeline you most want to automate</td>
+</tr>
+<tr>
+<td><code>{FREE_TEXT}</code></td>
+<td><code>entry.737863794</code></td>
+<td>paragraph</td>
+<td>no</td>
+<td>Anything else for Anup</td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<p><strong>Session 1.8 Survey:</strong></p>
+<ol type="1">
+<li>Overall (1–5).</li>
+<li>The Monday-morning automation — does landing a brief without working
+for it feel like the workflow win I claimed?</li>
+<li>launchd vs cron — did the launchd path feel reasonable, or do you
+want a cron fallback?</li>
+<li>The change-focused briefing (<code>--since</code>) — better than the
+static posture brief from Session 1.6, or harder to read?</li>
+<li>Failure-mode discipline (retries, observability, log cleanup) —
+useful, or over-engineered for personal-laptop work?</li>
+<li>Confusing parts.</li>
+<li>The Session 1.9–10 stretch: where do you want to land?</li>
+<li>Anything Anup should hear? (free-text)</li>
+</ol>
+<hr />
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ol type="1">
+<li><p><strong>Verify Monday’s run.</strong> Don’t peek before 6am — let
+the schedule do its job. If the <code>.docx</code> is in
+<code>~/cms-ai-training/briefings/auto/</code> when you wake up, the
+system works. If not, debug.</p></li>
+<li><p><strong>Tune the topic.</strong> Whatever you scheduled today —
+does it actually surface what you’d want surfaced? Adjust the topic
+string, or add a second scheduled run for a different topic.</p></li>
+<li><p><strong>Sketch your capstone.</strong> Session 1.10 is “ship a
+working tool on a public CMS-AI-transformation problem of your choice.”
+Write a half-page brief at <code>~/cms-ai-training/CAPSTONE.md</code>:
+what’s the problem, what’s the inputs, what’s the outputs, what’s a
+reasonable scope for two weeks of work. Bring it to Session
+1.9.</p></li>
+</ol>
+</body>
+</html>
