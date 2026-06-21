@@ -312,6 +312,8 @@ The user submits feedback at https://docs.google.com/forms/d/e/1FAIpQLSfQAOdEBjU
 
 ## Good to know
 
+**Downloading this guide.** If you're viewing this guide as a hosted HTML page and want a local copy: open Terminal and run `curl -L -o guide.html "URL"` (replacing URL with the page address). That saves it to your current directory.
+
 **Personal Claude account.** This curriculum runs entirely on your personal Claude subscription. No employer auth, no commercial agreement.
 
 **Pro vs Max.** Pro ($20/mo) is fine for the early sessions. By Session 2.6 (corpus pipelines with parallel sub-agents), Max ($100/mo) starts to pay for itself — agent fan-outs eat tokens.

@@ -235,6 +235,38 @@ Read it. The report should be the thing the user would have wanted at the start 
 
 ---
 
+## Level up: parallel fetch across sources
+
+The pipeline above fetches from one corpus. When you're tracking *multiple* sources — say, regulations.gov plus NBER plus a GitHub issues list — running them one-by-one takes as long as the slowest chain. Background agents let you fan out: each source gets its own agent running in parallel, and you wait for the slowest one instead of the sum.
+
+Two patterns:
+
+**In-session parallel agents.** Ask Claude to fetch all sources simultaneously:
+
+```
+Fetch the last 30 days from these 5 sources simultaneously, one agent per source.
+When all 5 finish, merge the results into corpus/<slug>/pipeline/00-raw/.
+```
+
+Claude spawns parallel agents for each source fetch and waits for all to complete before merging. Use this when you're already in a session and want the fan-out handled automatically.
+
+**Headless parallel runs.** From the shell, background each `claude --print` call with `&`:
+
+```bash
+claude --print "Fetch FRED data for the last 30 days and save to pipeline/00-raw/fred/" &
+claude --print "Fetch regulations.gov notices for docket X and save to pipeline/00-raw/regs/" &
+claude --print "Fetch NBER abstracts (CS section) and save to pipeline/00-raw/nber/" &
+wait
+```
+
+`wait` blocks until all background jobs finish. Then your scoring step runs on the merged `00-raw/` directory, same as before.
+
+Both patterns assume the sources are independent — no one fetch needs another's output first. The merge step is always second. This is the natural two-phase shape: fan-out fetch, then score-and-synthesize.
+
+For 5–10 sources, this is the right tool. For 50+ sources, see the Workflow tool (covered in Session 2.10) — at that scale you need rate limiting and failure recovery that `&`/`wait` won't give you.
+
+---
+
 ## Micro-skills introduced
 
 *Name these out loud:*

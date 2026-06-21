@@ -73,8 +73,10 @@ Session 2.5 and a scheduled job in Session 2.8. Today’s work is the
 prompt; later sessions schedule it.</li>
 </ol>
 <hr />
-<h2 id="step-1-connect-a-gmail-mcp-server-10-minutes">Step 1: Connect a
-Gmail MCP server (10 minutes)</h2>
+<h2 id="step-1-connect-a-gmail-mcp-server">Step 1: Connect a Gmail MCP
+server</h2>
+<p>Time: <strong>~10 min for Composio/Rube (OAuth); ~30+ min for
+self-hosted (manual auth).</strong></p>
 <p>You need a Gmail MCP server connected to Claude Code. There are
 several; pick one. The two simplest paths for a personal laptop:</p>
 <ul>
@@ -92,12 +94,28 @@ Claude Code at user scope (so it’s available in every project, not just
 <code>~/ai-training</code>):</p>
 <pre><code>claude mcp add --scope user &lt;server-name&gt; &lt;transport-spec&gt;</code></pre>
 <p>The exact <code>&lt;transport-spec&gt;</code> depends on the server
-you chose; copy it from that server’s docs.
-<strong><code>--scope user</code></strong> is the load-bearing part —
-without it, you may register a server that “looks installed” but never
-connects in a fresh session. (User scope writes to
-<code>~/.claude.json</code>; project and local scopes write elsewhere
-and don’t compose the way you’d expect.)</p>
+you chose; copy it from that server’s docs.</p>
+<p><strong>Use <code>--scope user</code>.</strong> This is not optional.
+Without it, Claude Code registers the server at project scope, which
+means it only connects when you’re inside that specific directory. The
+failure mode: you install successfully, close the terminal, open a new
+session from a different directory, and the server is gone. User scope
+writes to <code>~/.claude.json</code> and follows you everywhere.</p>
+<p><strong>If you’re self-hosting: keep the server running
+permanently.</strong> A self-hosted MCP server is a process that must be
+running when Claude Code needs it. Closing Terminal kills it.</p>
+<ul>
+<li><strong>macOS:</strong> Create a launchd plist in
+<code>~/Library/LaunchAgents/</code> pointing at your server’s start
+command. Run
+<code>launchctl load ~/Library/LaunchAgents/your-mcp.plist</code> once.
+After that, the server starts automatically at login, restarts on crash,
+and survives reboots.</li>
+<li><strong>Linux:</strong>
+<code>systemctl --user enable --now your-mcp.service</code></li>
+</ul>
+<p>Without this step, you’ll have a working server today and a dead one
+tomorrow morning.</p>
 <p>Verify, in a fresh terminal:</p>
 <pre><code>claude mcp list</code></pre>
 <p>Your Gmail server should appear with status <code>connected</code>.
@@ -106,8 +124,8 @@ install — usually the transport URL or the OAuth token. Don’t move on
 until <code>connected</code>.</p>
 <p><em>Claude: if the user is on Composio / Rube, the OAuth flow opens a
 browser tab once and is stable for weeks. If they self-hosted, walk them
-through the OAuth dance specific to that server. Either way, end on a
-single <code>connected</code> line in
+through the OAuth dance specific to that server and the launchd/systemd
+setup. Either way, end on a single <code>connected</code> line in
 <code>claude mcp list</code>.</em></p>
 <hr />
 <h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
@@ -120,11 +138,14 @@ I&#39;m running this on my personal Gmail (not a work inbox).</code></pre>
 <p>Claude takes over from here.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
-<p><em>Claude: walk the user through the practice task below. Peer-tone,
-no over-scaffolding. Reinforce two things continuously: (1) drafts only,
-never send — the user verifies each draft before any send; (2) personal
-Gmail only — if the user starts pulling work-account material, redirect
-to the personal account or stop the exercise.</em></p>
+<p><em>Claude: before starting, tell the user: “Before we dive in, open
+this guide URL in a separate browser tab so you can scroll back to any
+step without losing the chat.” Then walk the user through the practice
+task below. Peer-tone, no over-scaffolding. Reinforce two things
+continuously: (1) drafts only, never send — the user verifies each draft
+before any send; (2) personal Gmail only — if the user starts pulling
+work-account material, redirect to the personal account or stop the
+exercise.</em></p>
 <p><em>Design: Assignment 1 is the spine — one carefully-built query
 that returns drafts. Assignment 2 introduces the two extension patterns
 (the “scan” inbox-as-task-queue and the parallel multi-account search)
@@ -201,11 +222,20 @@ the inbox as async task queue (“Claude Mail”)</h3>
 for this) and treat it as an async todo list. From your phone in a
 meeting, email yourself: subject <code>summarize</code>, body a URL.
 Tomorrow morning’s brief reads that inbox first.</p>
+<p>The <code>+</code> in <code>you+claude@gmail.com</code> is Gmail
+subaddressing: Gmail lets you append <code>+anything</code> to your
+address and mail sent there lands in your regular inbox, no setup
+required. It works on any Gmail account out of the box. You can filter
+on it later if you want, but you don’t have to.</p>
 <p>One variant: a “scan” alias that watches for emails with subject
 <code>scan</code> and an attached PDF; Claude detects the subject,
 downloads the PDF, and suggests a Dropbox filing path. Phone is the
 trigger; laptop does the work; nothing crosses the work/personal
 boundary because all of it is in the personal Gmail.</p>
+<p>The verb names (<code>summarize</code>, <code>scan</code>) are
+entirely user-defined. Claude has no reserved slash-command verbs — you
+make them up. In Session 2.5, you’ll wire up a concrete example: a
+morning-brief dispatch command you name yourself.</p>
 <p>Show the user the shape with one line: “Tomorrow you could email
 yourself with subject <code>summarize</code> and a Wikipedia URL, and
 tomorrow’s morning brief — once we build that in 2.8 — would do the
@@ -227,31 +257,40 @@ change away.</p>
 <h2 id="micro-skills-introduced">Micro-skills introduced</h2>
 <p><em>Name these out loud so the user has hooks:</em></p>
 <ul>
-<li><strong>MCP at user scope.</strong>
+<li><p><strong>MCP at user scope.</strong>
 <code>claude mcp add --scope user</code>. Without
 <code>--scope user</code>, servers don’t compose across projects and the
 user spends 30 minutes confused. (<code>claude mcp list</code> is the
 1-second sanity check; run it at every session start once MCPs are in
-play.)</li>
-<li><strong>Exclusion predicates as SQL-<code>WHERE</code>-clause
+play.)</p></li>
+<li><p><strong>Exclusion predicates as SQL-<code>WHERE</code>-clause
 discipline.</strong> The first cut of any inbox query is <em>what to
 drop</em>: categories, no-reply senders, threads-I-sent-last, FYI-only.
-Drop ruthlessly; what’s left is the real work.</li>
-<li><strong>Sent-check rule.</strong> “Threads where I sent the last
+Drop ruthlessly; what’s left is the real work.</p></li>
+<li><p><strong>Sent-check rule.</strong> “Threads where I sent the last
 reply” requires checking the Sent folder, not guessing from inbox view.
 Tell Claude that explicitly. Otherwise you’ll get reminders to reply to
-messages you already replied to.</li>
-<li><strong>Drafts-only default.</strong> Anything touching an outbox
+messages you already replied to.</p></li>
+<li><p><strong>Drafts-only default.</strong> Anything touching an outbox
 creates drafts, not sends. Always. Even when you’re confident. The cost
-of an accidental send is large; the cost of one extra click is
-zero.</li>
-<li><strong>Multi-account parallel.</strong> One MCP call per account,
-merge in a single pass. The fan-out is what makes the workflow scale to
-two or three inboxes without doubling the work.</li>
-<li><strong>Deduplication state.</strong> When you start running this on
-a schedule (Session 2.8), keep a small <code>review-state.json</code> of
-message IDs you’ve already acted on. Without it, every run re-drafts
-replies to the same five messages.</li>
+of an accidental send is large; the cost of one extra click is zero.</p>
+<p>How it’s actually enforced: <code>draft_gmail_message</code> and
+<code>send_gmail_message</code> are two separate MCP tools — the Gmail
+server exposes them independently. Claude Code’s default permission mode
+is prompt-each-time: before any tool runs, Claude asks you to approve. A
+<code>send</code> call shows up as a distinct permission prompt you can
+deny right there. To see exactly what’s exposed, run
+<code>claude mcp list</code> and look at the tools listed under your
+Gmail server — <code>draft_gmail_message</code> and
+<code>send_gmail_message</code> appear as separate entries. You’ll never
+mistake one for the other.</p></li>
+<li><p><strong>Multi-account parallel.</strong> One MCP call per
+account, merge in a single pass. The fan-out is what makes the workflow
+scale to two or three inboxes without doubling the work.</p></li>
+<li><p><strong>Deduplication state.</strong> When you start running this
+on a schedule (Session 2.8), keep a small <code>review-state.json</code>
+of message IDs you’ve already acted on. Without it, every run re-drafts
+replies to the same five messages.</p></li>
 </ul>
 <hr />
 <h2 id="wrapping-up-session-2.2">Wrapping up Session 2.2</h2>

@@ -22,14 +22,14 @@ Posture: **public, synthetic, or personal data only.** Today's source is a publi
 By the end of this session you will have, inside `~/ai-training/memos/<topic-slug>/`:
 
 1. `memo-spec.md` — the analytical spec (audience, the question, the answer in one sentence, the evidence plan). Written *before* any prose.
-2. `drafts/v1-outline.md` and `drafts/v2-outline.md` — two outline revisions.
-3. `drafts/v1-full.md` and `drafts/v2-full.md` — two full-prose revisions.
-4. `drafts/v3-final.md` — the final draft, after a voice-critique pass on v2.
-5. `memo.docx` — the deliverable, generated from `v3-final.md` with pandoc and a reference template.
+2. `drafts/01-outline.md` and `drafts/02-outline.md` — two outline revisions.
+3. `drafts/03-full.md` and `drafts/04-full.md` — two full-prose revisions.
+4. `drafts/05-final.md` — the final draft, after a voice-critique pass on the second full draft.
+5. `memo.docx` — the deliverable, generated from `05-final.md` with pandoc and a reference template.
 
-Five files in `drafts/`, plus the spec, plus the docx. The history is the artifact: a future you should be able to read `memo-spec.md`, then walk down the drafts in numeric order, and see exactly how the memo got from one-sentence claim to leadership-ready document.
+Five files in `drafts/`, plus the spec, plus the docx. Stage-first keeps your folder readable in three months — files sort by where they are in the workflow, not which iteration. The history is the artifact: a future you should be able to read `memo-spec.md`, then walk down the drafts in numeric order, and see exactly how the memo got from one-sentence claim to leadership-ready document.
 
-A production version is a health-economics memo on a clinical-trial result that took four outline revisions and six draft revisions over a week. The `memo-spec.md` got reviewed and signed off before any draft prose was touched. Two consequences fell out of that discipline. First, "what does this memo say?" had a one-sentence answer at every stage. Second, when the memo took a week of iteration, the iteration was visible — every draft had a reason to exist, and the parallel draft a coauthor produced (`v3-am.md`) merged cleanly because both authors were writing against the same spec.
+A production version is a health-economics memo on a clinical-trial result that took four outline revisions and six draft revisions over a week. The `memo-spec.md` got reviewed and signed off before any draft prose was touched. Two consequences fell out of that discipline. First, "what does this memo say?" had a one-sentence answer at every stage. Second, when the memo took a week of iteration, the iteration was visible — every draft had a reason to exist, and the parallel draft a coauthor produced (`05-final-am.md`) merged cleanly because both authors were writing against the same spec.
 
 ---
 
@@ -39,10 +39,10 @@ Most people write memos as one continuous document, with revision happening invi
 
 Naming and saving each revision turns the writing into a structured-data problem:
 
-1. **Diffable.** `diff drafts/v1-full.md drafts/v2-full.md` shows exactly what changed. Without versioned files, the change is invisible.
+1. **Diffable.** `diff drafts/03-full.md drafts/04-full.md` shows exactly what changed. Without versioned files, the change is invisible.
 2. **Recoverable.** The version where the executive summary was perfect, before you broke it during a tone revision, still exists. You can lift one paragraph back without redoing the whole pass.
 3. **Mergeable.** Two drafts can run in parallel — yours and a colleague's, or yours and Claude's — and merge cleanly because they live in named files, not in unsaved buffer state.
-4. **Critiqueable.** A discrete file is something Claude can be pointed at: "read `drafts/v2-full.md` and critique it for voice against `voice-profile.md`." A mid-file in-progress draft is harder to attack cleanly.
+4. **Critiqueable.** A discrete file is something Claude can be pointed at: "read `drafts/04-full.md` and critique it for voice against `voice-profile.md`." A mid-file in-progress draft is harder to attack cleanly.
 
 The memo is the deliverable. The `drafts/` folder is the workshop. Most knowledge work goes faster when the workshop is real.
 
@@ -135,52 +135,52 @@ or complicate it. Acknowledge before the audience does.
 
 Two passes. Both saved.
 
-**v1-outline.** In Claude:
+**01-outline.** In Claude:
 
 ```
 Read memo-spec.md and source.md. Draft a one-page outline for the memo.
 Top-level sections, one bullet per paragraph under each section, no prose
 yet. Keep the structure: title, executive summary, body sections, footer
 disclaiming the hypothetical-exercise framing. Save to
-drafts/v1-outline.md.
+drafts/01-outline.md.
 ```
 
-*Read v1-outline together. Ask the user three questions: (a) is the structure right? (b) is the executive summary one sentence away from the spec's answer? (c) is anything missing or in the wrong order? Get a list of changes — not a vague vibe, a list.*
+*Read 01-outline together. Ask the user three questions: (a) is the structure right? (b) is the executive summary one sentence away from the spec's answer? (c) is anything missing or in the wrong order? Get a list of changes — not a vague vibe, a list.*
 
-**v2-outline.** Claude revises against the change list:
+**02-outline.** Claude revises against the change list:
 
 ```
-Revise drafts/v1-outline.md per these changes: [list from the user]. Save
-the new outline as drafts/v2-outline.md. Keep v1 untouched.
+Revise drafts/01-outline.md per these changes: [list from the user]. Save
+the new outline as drafts/02-outline.md. Keep 01 untouched.
 ```
 
-*Read v2 together. If it's right, move on. If it needs another pass, do v3 — discipline is the same. Don't stop iterating outline until the structure is one-sentence-defensible.*
+*Read 02-outline together. If it's right, move on. If it needs another pass, do 03-outline — discipline is the same. Don't stop iterating outline until the structure is one-sentence-defensible.*
 
 ---
 
 ## Step C — Full-prose iteration (15 minutes)
 
-**v1-full.** In Claude:
+**03-full.** In Claude:
 
 ```
-Read drafts/v2-outline.md and source.md. Write the full prose draft
+Read drafts/02-outline.md and source.md. Write the full prose draft
 under that outline. One paragraph per outline bullet. Tone: dry, factual,
 leadership-ready. No marketing language, no rhetorical questions, no
 hedging beyond what the evidence requires. Footer: "This is a hypothetical
 synthesis exercise drawn entirely from public material. No internal
-positions are reflected." Save to drafts/v1-full.md.
+positions are reflected." Save to drafts/03-full.md.
 ```
 
-*Read v1-full together. Critical reading; don't be polite. Common issues to look for: (a) executive summary is too long or too vague, (b) one section over-quotes the source rather than synthesizing, (c) tone drifts toward marketing in transitions, (d) anti-evidence got dropped between outline and prose. Make a list.*
+*Read 03-full together. Critical reading; don't be polite. Common issues to look for: (a) executive summary is too long or too vague, (b) one section over-quotes the source rather than synthesizing, (c) tone drifts toward marketing in transitions, (d) anti-evidence got dropped between outline and prose. Make a list.*
 
-**v2-full.** Revise:
+**04-full.** Revise:
 
 ```
-Revise drafts/v1-full.md per these notes: [list]. Save as drafts/v2-full.md.
-Keep v1 untouched.
+Revise drafts/03-full.md per these notes: [list]. Save as drafts/04-full.md.
+Keep 03 untouched.
 ```
 
-*Read v2. The bar for moving on: the user can read it aloud without flinching.*
+*Read 04-full. The bar for moving on: the user can read it aloud without flinching.*
 
 ---
 
@@ -191,7 +191,7 @@ Keep v1 untouched.
 The first critique:
 
 ```
-Read drafts/v2-full.md again. Critique the draft for voice — places where
+Read drafts/04-full.md again. Critique the draft for voice — places where
 it sounds generic-AI, places where it over-hedges, places where the
 sentence rhythm gets monotonous, places where the writer (a careful
 professional) wouldn't actually write that way. Don't fix anything yet;
@@ -203,11 +203,11 @@ list the issues with line references.
 The revision:
 
 ```
-Revise drafts/v2-full.md per these accepted voice notes: [list]. Save as
-drafts/v3-final.md. This is the final draft.
+Revise drafts/04-full.md per these accepted voice notes: [list]. Save as
+drafts/05-final.md. This is the final draft.
 ```
 
-*Read v3-final. If a sentence still sounds wrong, fix it inline by hand — final passes are short and specific.*
+*Read 05-final. If a sentence still sounds wrong, fix it inline by hand — final passes are short and specific.*
 
 ---
 
@@ -222,7 +222,7 @@ brew install pandoc
 Then in `~/ai-training/memos/<slug>/`:
 
 ```
-pandoc drafts/v3-final.md -o memo.docx
+pandoc drafts/05-final.md -o memo.docx
 open memo.docx
 ```
 
@@ -231,14 +231,14 @@ The `.docx` opens in Word (or Pages). It's a real Word document — headings as 
 For a clean professional look (Times New Roman 12pt body, 1" margins, no extra paragraph spacing, bold-only hierarchy), use a reference doc:
 
 ```
-pandoc drafts/v3-final.md \
+pandoc drafts/05-final.md \
   --reference-doc=~/ai-training/templates/memo-template.docx \
   -o memo.docx
 ```
 
 *Claude: if the user doesn't have the template yet, build it together: open Word, set Times New Roman 12pt body, 1" margins, save as `~/ai-training/templates/memo-template.docx`. Five minutes once. From here every memo automatically gets that look.*
 
-**Iterate in markdown, not in Word.** The docx is the final-step output. Edits go in `drafts/`, not in `memo.docx`. If the user catches a typo in Word, they fix it in `drafts/v3-final.md` and re-run pandoc. Discipline this from the start; otherwise the markdown drafts and the docx drift apart and you lose the audit trail.
+**Iterate in markdown, not in Word.** The docx is the final-step output. Edits go in `drafts/`, not in `memo.docx`. If the user catches a typo in Word, they fix it in `drafts/05-final.md` and re-run pandoc. Discipline this from the start; otherwise the markdown drafts and the docx drift apart and you lose the audit trail.
 
 ---
 
@@ -247,7 +247,8 @@ pandoc drafts/v3-final.md \
 *Name these out loud:*
 
 - **Spec before prose.** `memo-spec.md` precedes any draft. The one-sentence answer in the spec is the seed for the executive summary.
-- **Versioned drafts as the unit of iteration.** `drafts/v1-outline.md`, `v2-outline.md`, `v1-full.md`, `v2-full.md`, `v3-final.md`. Numbered, never silently overwritten. When two authors collaborate, the second author's draft gets an initials suffix (`v3-am.md` for AM's parallel) so they can be diffed and merged.
+- **Stage-first file naming.** `drafts/01-outline.md`, `02-outline.md`, `03-full.md`, `04-full.md`, `05-final.md`. The leading number is the workflow stage, not the version within a type — so `ls drafts/` sorts chronologically by where a file sits in the pipeline. Never silently overwrite. When two authors collaborate, the second author's draft gets an initials suffix (`05-final-am.md` for AM's parallel) so they can be diffed and merged.
+- **Semantic version search.** When you need to find a specific earlier draft by what it contained — not by when it was saved — point Claude at the folder: `Read all the drafts in [folder] in order and find the version just before [description of what changed].` Claude reads each file and identifies the right one. A file browser can't do this; it's one of the places AI retrieval beats GUI navigation.
 - **Voice as a discrete pass.** Voice critique is its own iteration cycle, run *after* the structural revisions are done. Mixing voice and structure in one pass produces tangled feedback. Session 2.7 formalizes this with a `voice-critic` skill conditioned on the user's own writing samples.
 - **Final-step-only docx conversion.** Iterate in markdown; convert at the end. The reference template makes the visual pass automatic.
 - **Memos as a directory pattern.** `memos/<slug>/{source.md, memo-spec.md, drafts/, memo.docx}`. Standardize the layout; later sessions will run scripts across it.
@@ -285,7 +286,7 @@ The user submits feedback at https://docs.google.com/forms/d/e/1FAIpQLSfFJpSOT7z
 
 **Drafts are cheap; thrash is expensive.** Saving five revisions of a memo costs nothing on disk. Re-doing a draft because you can't reconstruct the version that was working costs an hour.
 
-**The spec changes more than the drafts.** A useful pattern: when v2-full reveals a problem you can't fix in prose, the issue is in the spec. Update `memo-spec.md` first, then redo the relevant draft. The spec is the source of truth.
+**The spec changes more than the drafts.** A useful pattern: when 04-full reveals a problem you can't fix in prose, the issue is in the spec. Update `memo-spec.md` first, then redo the relevant draft. The spec is the source of truth.
 
 **Anti-evidence is what makes a memo trustworthy.** Memos that read as one-sided are easier to dismiss. Ones that name the strongest counter-evidence and dispatch it explicitly read as serious. The spec's "Anti-evidence" section is the pre-commitment that this happens.
 

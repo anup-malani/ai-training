@@ -28,29 +28,65 @@ Memory infrastructure today is about the structure of the working
 directory itself — what gets remembered, where, and how. Nothing
 internal lands in CLAUDE.md or MEMORY.md.</p>
 <hr />
+<h2 id="why-memory-is-the-most-undervalued-technique">Why memory is the
+most-undervalued technique</h2>
+<p>The single biggest difference between someone who’s used Claude Code
+for a week and someone who’s used it for a year is: the year-old user’s
+working directories <em>remember</em> things. Their CLAUDE.md says “I
+prefer Times New Roman 12pt black labels in figures, 4:3 default, here
+are my palette hex codes” and Claude reads that on every session and
+produces the right figure on the first try.</p>
+<p>Without memory infrastructure, every session starts from zero. You
+re-explain who you are, what your style is, what tools are installed,
+what conventions matter. That re-explanation is a 5-minute tax per
+session — multiplied by every session you’ll run for years.</p>
+<p>The memory layer has three distinct files because they answer three
+distinct questions:</p>
+<ul>
+<li><strong>CLAUDE.md</strong> answers “who is this user and what are
+the rules?” — mostly stable, edited rarely, auto-loaded every
+session.</li>
+<li><strong>MEMORY.md file</strong> answers “what state are we in right
+now?” — updated regularly with curated facts, preferences, in-flight
+context. Loaded on demand via <code>/refresh</code>, not
+auto-loaded.</li>
+<li><strong>session-log.md</strong> answers “what happened?” —
+chronological audit trail, append-only, useful months later.</li>
+</ul>
+<p>Plus two recovery files:</p>
+<ul>
+<li><strong>decisions/</strong> records <em>why</em> something was
+chosen the way it was. A decision record costs 3 minutes to write and
+saves an hour of re-deriving the rationale six months later.</li>
+<li><strong>known-issues.md</strong> records <em>what tends to break and
+how to fix it.</em> Before diagnosing a failure from scratch, check this
+first. A documented workaround should not trigger a fresh diagnostic
+cycle.</li>
+</ul>
+<hr />
 <h2 id="practice-task">Practice task</h2>
 <p>By the end of this session you will have, in
 <code>~/ai-training/</code>:</p>
 <ol type="1">
 <li>An expanded <code>CLAUDE.md</code> — durable rules and context that
 survive every session.</li>
-<li>A real <code>MEMORY.md</code> — curated facts that update over time,
-with a clear structure.</li>
+<li>A real <code>MEMORY.md</code> file — curated facts that update over
+time, with a clear structure.</li>
 <li>A <code>session-log.md</code> — chronological audit trail, one entry
 per substantive session.</li>
 <li>A <code>decisions/</code> folder with one real decision record from
 today.</li>
 <li>A <code>known-issues.md</code> listing one real recurring failure
 mode and its workaround.</li>
-<li>A <code>/refresh</code> slash command that reads CLAUDE.md,
-MEMORY.md, and session-log.md at session start.</li>
+<li>A <code>/refresh</code> slash command that loads your MEMORY.md file
+and session-log.md on demand.</li>
 <li>A successful self-recovery: you’ll deliberately break something,
 diagnose it, fix it, and write the fix down — all in this session.</li>
 </ol>
 <p>Seven artifacts. Six of them are the memory system; the seventh is
 proof the system works under stress.</p>
 <p>A production version of this is what every project looks like:
-CLAUDE.md (permanent rules), MEMORY.md (curated state, updated by a
+CLAUDE.md (permanent rules), MEMORY.md file (curated state, updated by a
 <code>/memory</code> skill), session-log.md (chronological, written by
 <code>/mexit</code> on exit). Plus the cross-machine variant —
 <code>memory-macbook.md</code> and <code>memory-mini.md</code> per
@@ -70,41 +106,6 @@ doesn’t recur); both Google MCP servers needing simultaneous re-auth
 session required). The pattern across all three: when something breaks,
 <em>write down what you did to fix it</em> before the memory of the fix
 evaporates.</p>
-<hr />
-<h2 id="why-memory-is-the-most-undervalued-technique">Why memory is the
-most-undervalued technique</h2>
-<p>The single biggest difference between someone who’s used Claude Code
-for a week and someone who’s used it for a year is: the year-old user’s
-working directories <em>remember</em> things. Their CLAUDE.md says “I
-prefer Times New Roman 12pt black labels in figures, 4:3 default, here
-are my palette hex codes” and Claude reads that on every session and
-produces the right figure on the first try.</p>
-<p>Without memory infrastructure, every session starts from zero. You
-re-explain who you are, what your style is, what tools are installed,
-what conventions matter. That re-explanation is a 5-minute tax per
-session — multiplied by every session you’ll run for years.</p>
-<p>The memory layer has three distinct files because they answer three
-distinct questions:</p>
-<ul>
-<li><strong>CLAUDE.md</strong> answers “who is this user and what are
-the rules?” — mostly stable, edited rarely, auto-loaded every
-session.</li>
-<li><strong>MEMORY.md</strong> answers “what state are we in right now?”
-— updated regularly with curated facts, preferences, in-flight
-context.</li>
-<li><strong>session-log.md</strong> answers “what happened?” —
-chronological audit trail, append-only, useful months later.</li>
-</ul>
-<p>Plus two recovery files:</p>
-<ul>
-<li><strong>decisions/</strong> records <em>why</em> something was
-chosen the way it was. A decision record costs 3 minutes to write and
-saves an hour of re-deriving the rationale six months later.</li>
-<li><strong>known-issues.md</strong> records <em>what tends to break and
-how to fix it.</em> Before diagnosing a failure from scratch, check this
-first. A documented workaround should not trigger a fresh diagnostic
-cycle.</li>
-</ul>
 <hr />
 <h2 id="step-1-hand-claude-this-guide">Step 1: Hand Claude this
 guide</h2>
@@ -128,7 +129,7 @@ recovery.</em></li>
 </ol>
 <p><em>Design: this session is the spine of the rest of the curriculum.
 2.6’s corpus pipeline depends on a solid memory layer. 2.7’s voice
-profile lives in the memory system. 2.8’s brief reads MEMORY.md to know
+profile lives in the MEMORY.md file. 2.8’s brief reads MEMORY.md to know
 which sources to scan. The structure has to be right today.</em></p>
 <hr />
 <h2 id="confirm-the-setup">Confirm the setup</h2>
@@ -183,7 +184,15 @@ include, at minimum:</p>
 - Peer-level technical explanation. No over-scaffolding.
 - Surface the why, not just the how.
 - When I propose something internal-sounding, redirect to a public/synthetic analogue.
-- At session start, run /refresh to load CLAUDE.md, MEMORY.md, and session-log.md.</code></pre>
+- At session start, type /refresh to load your MEMORY.md file and recent session-log on demand.</code></pre>
+<p><strong>Important:</strong> Do not add a line like
+<code>Read MEMORY.md</code> or <code>See MEMORY.md</code> inside
+CLAUDE.md itself. CLAUDE.md auto-loads on every session start — if it
+told Claude to read the MEMORY.md file, that file would get pulled into
+context automatically every time, defeating the point of keeping it as a
+separate, on-demand store. CLAUDE.md holds permanent rules;
+<code>/refresh</code> loads your MEMORY.md file when you actually need
+it.</p>
 <p><em>Claude: walk the user through each section. Read out loud what’s
 already there from 2.1. Ask “is this still true?” for each. Update where
 the answer is no.</em></p>
@@ -191,11 +200,11 @@ the answer is no.</em></p>
 changes, the change is deliberate — not “I added a tool” but “I want
 Claude to behave differently.”</p>
 <hr />
-<h2 id="step-b-write-a-real-memory.md-15-minutes">Step B — Write a real
-MEMORY.md (15 minutes)</h2>
+<h2 id="step-b-write-a-real-memory.md-file-15-minutes">Step B — Write a
+real MEMORY.md file (15 minutes)</h2>
 <p><code>~/ai-training/MEMORY.md</code> already has the figure
 preferences section from 2.4. Now expand it.</p>
-<p>The right structure for MEMORY.md:</p>
+<p>The right structure for your MEMORY.md file:</p>
 <pre><code># Memory — ai-training
 
 ## Index
@@ -229,15 +238,19 @@ preferences section from 2.4. Now expand it.</p>
 <p><em>Claude: this is the most important file in the directory. Walk
 through each section with the user. Every entry should be something the
 user has actually decided or done. If a section is “what would be useful
-later,” that goes in CLAUDE.md goals, not MEMORY.md.</em></p>
-<p>The Index at the top is the read-first map. When MEMORY.md grows, the
-index keeps it scannable.</p>
+later,” that goes in CLAUDE.md goals, not the MEMORY.md file.</em></p>
+<p>The Index at the top is the read-first map. When your MEMORY.md file
+grows, the index keeps it scannable.</p>
 <hr />
 <h2 id="step-c-start-session-log.md-5-minutes">Step C — Start
 session-log.md (5 minutes)</h2>
 <p><code>session-log.md</code> is chronological. One entry per
 substantive session, written at the end. Each entry is short — 5–10
-lines.</p>
+lines. Always include the Claude Code session ID so you can re-enter the
+exact conversation later if you left something mid-task.</p>
+<p>The session ID appears in the banner at the start of every Claude
+Code session. To resume a specific session:
+<code>claude --resume &lt;id&gt;</code>.</p>
 <p>Create <code>~/ai-training/session-log.md</code>:</p>
 <pre><code># Session log — ai-training
 
@@ -245,26 +258,32 @@ lines.</p>
 Installed Claude Code, Wispr Flow, iTerm2. Created ~/ai-training/.
 Ran first WebFetch + WebSearch. Two output files (wikipedia-summary.md,
 recent-event.md). Picked [topic] as running example.
+Session: abc123def456 (resume: claude --resume abc123def456)
 
 ## 2026-04-29 — Session 2.2: Inbox triage
 Connected Gmail MCP (Composio). Built triage prompt. Five drafts in
 Drafts folder. Saved prompt to prompts/inbox-triage.md.
+Session: bcd234ef5678 (resume: claude --resume bcd234ef5678)
 
 ## 2026-05-06 — Session 2.3: Memo iteration
 Memo on [public source]. memos/&lt;slug&gt;/ pattern installed. drafts/
 versioning. memo-template.docx built. memo.docx shipped.
+Session: cde345fg6789 (resume: claude --resume cde345fg6789)
 
 ## 2026-05-06 — Session 2.4: Figure iteration
 FRED UNRATE figure. exhibits/unemployment-rate/. Style preferences
-written to MEMORY.md.
+written to your MEMORY.md file.
+Session: def456gh7890 (resume: claude --resume def456gh7890)
 
 ## 2026-05-06 — Session 2.5: Memory infrastructure
-This session. Built CLAUDE.md, MEMORY.md, session-log.md. Created
+This session. Built CLAUDE.md, MEMORY.md file, session-log.md. Created
 /refresh. Decision record: [the one from Step E]. known-issues.md
-seeded with [the failure recovered today].</code></pre>
+seeded with [the failure recovered today].
+Session: [get this from the session banner] (resume: claude --resume &lt;id&gt;)</code></pre>
 <p><em>Claude: backfill entries for the previous four sessions using
-actual dates the user remembers. Then add today’s entry. The user reads
-each one back; if any is wrong, fix it.</em></p>
+actual dates the user remembers. Ask for the session ID for today’s
+session — it’s in the banner at the top of this chat. Then add today’s
+entry. The user reads each one back; if any is wrong, fix it.</em></p>
 <p>Append-only. Never edit a past entry; if context updates, write a new
 entry referencing the old one.</p>
 <hr />
@@ -275,24 +294,29 @@ Build the <code>/refresh</code> slash command (10 minutes)</h2>
 name.</p>
 <pre><code>mkdir -p ~/ai-training/.claude/commands</code></pre>
 <p>Create <code>~/ai-training/.claude/commands/refresh.md</code>:</p>
-<pre><code>Read the following files in this directory, in order:
-
-1. CLAUDE.md — the durable rules and context for this project.
-2. MEMORY.md — curated state and preferences. Read the index first, then
-   the sections that look relevant to today&#39;s task.
-3. session-log.md — the last 5 entries.
-4. known-issues.md — scan the list before diagnosing any new problem.
+<pre><code>Read MEMORY.md in the current working directory and load everything in it into this session.
+Then read the last 5 entries of session-log.md and known-issues.md.
 
 After reading, give me a 3-line summary: (a) what kind of project this is,
 (b) what&#39;s in flight right now, (c) any open issues to watch for. Then
 ask what we&#39;re working on today.</code></pre>
+<p><strong>Why this pattern (not a CLAUDE.md reference):</strong>
+CLAUDE.md auto-loads on every session start. Your MEMORY.md file does
+not — and that’s intentional. MEMORY.md file grows over time; you don’t
+want it pulled into context on every session regardless of what you’re
+doing. Instead, <code>/refresh</code> loads your MEMORY.md file on
+demand. Type it when you start a session and want full context. Skip it
+for a quick one-off task.</p>
+<p>For global scope (available in any project, not just
+<code>~/ai-training</code>), create the file at
+<code>~/.claude/commands/refresh.md</code> instead.</p>
 <p>Save. Now in any Claude session opened from
 <code>~/ai-training/</code>, typing <code>/refresh</code> runs that
 prompt. Test it:</p>
 <pre><code>/refresh</code></pre>
-<p><em>Claude: confirm the command resolves and you read all four files.
-The 3-line summary should reflect what’s actually in CLAUDE.md and
-MEMORY.md, not generic platitudes.</em></p>
+<p><em>Claude: confirm the command resolves and you read the MEMORY.md
+file and session-log.md. The 3-line summary should reflect what’s
+actually in those files, not generic platitudes.</em></p>
 <p>This pattern — slash commands as saved prompts — generalizes.
 Anything the user re-runs more than twice becomes a slash command. By
 Session 2.7 there are several.</p>
@@ -416,7 +440,7 @@ the distinction feel real, or did it feel arbitrary?</li>
 the decision record feel like it earned its three minutes?</li>
 <li>Will you actually run <code>/refresh</code> at session start?
 Honestly?</li>
-<li>What’s one thing you’d want to remember in MEMORY.md that the
+<li>What’s one thing you’d want to store in your MEMORY.md file that the
 template above didn’t anticipate?</li>
 <li>What confused you most this session?</li>
 <li>Anything you want covered in Session 2.6 that you didn’t see

@@ -267,6 +267,40 @@ Save to corpus/&lt;docket-slug&gt;/corpus-report.md.</code></pre>
 the start — a fluent summary of the substantive comments, footnoted to
 specific items, with disputes flagged rather than buried.</p>
 <hr />
+<h2 id="level-up-parallel-fetch-across-sources">Level up: parallel fetch
+across sources</h2>
+<p>The pipeline above fetches from one corpus. When you’re tracking
+<em>multiple</em> sources — say, regulations.gov plus NBER plus a GitHub
+issues list — running them one-by-one takes as long as the slowest
+chain. Background agents let you fan out: each source gets its own agent
+running in parallel, and you wait for the slowest one instead of the
+sum.</p>
+<p>Two patterns:</p>
+<p><strong>In-session parallel agents.</strong> Ask Claude to fetch all
+sources simultaneously:</p>
+<pre><code>Fetch the last 30 days from these 5 sources simultaneously, one agent per source.
+When all 5 finish, merge the results into corpus/&lt;slug&gt;/pipeline/00-raw/.</code></pre>
+<p>Claude spawns parallel agents for each source fetch and waits for all
+to complete before merging. Use this when you’re already in a session
+and want the fan-out handled automatically.</p>
+<p><strong>Headless parallel runs.</strong> From the shell, background
+each <code>claude --print</code> call with <code>&amp;</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--print</span> <span class="st">&quot;Fetch FRED data for the last 30 days and save to pipeline/00-raw/fred/&quot;</span> <span class="kw">&amp;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--print</span> <span class="st">&quot;Fetch regulations.gov notices for docket X and save to pipeline/00-raw/regs/&quot;</span> <span class="kw">&amp;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--print</span> <span class="st">&quot;Fetch NBER abstracts (CS section) and save to pipeline/00-raw/nber/&quot;</span> <span class="kw">&amp;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">wait</span></span></code></pre></div>
+<p><code>wait</code> blocks until all background jobs finish. Then your
+scoring step runs on the merged <code>00-raw/</code> directory, same as
+before.</p>
+<p>Both patterns assume the sources are independent — no one fetch needs
+another’s output first. The merge step is always second. This is the
+natural two-phase shape: fan-out fetch, then score-and-synthesize.</p>
+<p>For 5–10 sources, this is the right tool. For 50+ sources, see the
+Workflow tool (covered in Session 2.10) — at that scale you need rate
+limiting and failure recovery that <code>&amp;</code>/<code>wait</code>
+won’t give you.</p>
+<hr />
 <h2 id="micro-skills-introduced">Micro-skills introduced</h2>
 <p><em>Name these out loud:</em></p>
 <ul>

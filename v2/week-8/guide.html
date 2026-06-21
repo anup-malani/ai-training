@@ -462,5 +462,99 @@ not the producer.</p>
 <p><strong>Briefs accumulate.</strong> A year of daily briefs is 365
 markdown files. Future-you can grep “Q3 2026 calendar” for context.
 Don’t delete them.</p>
+<hr />
+<h2 id="taking-it-further-loops-and-cloud-scheduling">Taking it further:
+loops and cloud scheduling</h2>
+<p>The launchd pattern you just built works. These two tools extend it —
+one for in-session iteration, one for getting off your laptop
+entirely.</p>
+<h3 id="loop-repeat-a-task-inside-an-active-session"><code>/loop</code>
+— repeat a task inside an active session</h3>
+<p><code>/loop</code> runs a task on a repeating interval within the
+current Claude Code session:</p>
+<pre><code>/loop &lt;interval&gt; &lt;task&gt;</code></pre>
+<p>Examples:</p>
+<ul>
+<li><code>/loop 30m fetch today's FRED releases and append to briefing.md</code>
+— runs every 30 minutes until you stop it.</li>
+<li><code>/loop</code> with no interval lets Claude self-pace — it
+decides when to wake up based on the task’s natural cadence.</li>
+</ul>
+<p>Good for:</p>
+<ul>
+<li><strong>Validating the briefing pipeline.</strong> Before trusting
+launchd to wake at 6 AM, run <code>/loop 1h /check-briefing</code> a few
+times in a session and watch the output across multiple runs. Catch
+prompt drift and edge cases before they accumulate silently.</li>
+<li><strong>Progressive refinement.</strong> Run, review output, iterate
+the prompt strings inside <code>fetch_*</code>, run again — without
+restarting the session.</li>
+<li><strong>Conditional monitoring.</strong> Poll a data source every N
+minutes until a condition is met, then stop.</li>
+</ul>
+<p>Practical use here: after <code>briefing.py</code> passes its manual
+test, open a Claude session and run
+<code>/loop 5m python3 ~/ai-training/briefing.py</code> three times
+before loading the launchd plist. If three runs are clean, the schedule
+is safe.</p>
+<h3 id="schedule-cloud-agent-on-a-cron-schedule"><code>/schedule</code>
+— cloud agent on a cron schedule</h3>
+<p><code>/schedule</code> creates a scheduled cloud agent that runs on
+Anthropic’s infrastructure — no launchd plist, no laptop required to be
+on.</p>
+<p>In a Claude Code session, type <code>/schedule</code> and Claude
+walks you through:</p>
+<ol type="1">
+<li><strong>What to do</strong> — e.g., run the briefing pipeline and
+email the output.</li>
+<li><strong>When</strong> — a cron expression. <code>0 7 * * 1-5</code>
+= 7 AM every weekday.</li>
+<li><strong>Where to send output</strong> — email, a Drive file, a Slack
+message.</li>
+</ol>
+<p>The agent fires in the cloud on schedule. You get a notification on
+each run — success and failure alike. The laptop can be closed, off, or
+traveling.</p>
+<p>Practical use here: once <code>/loop</code> validates the pipeline,
+use <code>/schedule</code> to turn <code>briefing.py</code> into a
+permanent cloud job. The brief pipeline you built in Step A becomes a
+cloud agent that fires at 7 AM every weekday without you doing
+anything.</p>
+<h3 id="the-three-automation-approaches-side-by-side">The three
+automation approaches, side by side</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+<th>Requires laptop?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>launchd / cron</td>
+<td>Runs a local shell command on schedule</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>/loop</code></td>
+<td>Runs a task repeatedly in an active Claude session</td>
+<td>Yes (session must be open)</td>
+</tr>
+<tr>
+<td><code>/schedule</code></td>
+<td>Creates a cloud agent on a cron schedule</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>For a morning brief: launchd is fine if your laptop is always on your
+desk. <code>/schedule</code> is the upgrade if you travel or close the
+lid overnight.</p>
 </body>
 </html>
