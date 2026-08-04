@@ -50,6 +50,13 @@ reading a document and summarizing it.**
 9. **The Reference Sections below are addressed to you, not to the learner.** They are
    stage directions. Turn them into steps and deliver them one at a time. Never paste them
    at the learner.
+10. **Which tool the learner uses.** This curriculum works with Claude Code or Codex. The
+    learner's `CLAUDE.md` or `AGENTS.md` records which one; if it does not, ask once and do
+    not ask again. Where a step below has a `### Claude Code` version and a `### Codex`
+    version, deliver only theirs and do not mention the other exists. Everywhere else the
+    work is identical, so say "your assistant" rather than assuming Claude. This is about
+    the tool the learner installs and works in, not about which assistant is reading this
+    guide.
 
 About 75 minutes. This is the longest session so far — two practice tasks instead of one, because the two AI fault lines (voice and hallucination) deserve direct treatment.
 

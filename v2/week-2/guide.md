@@ -50,6 +50,13 @@ reading a document and summarizing it.**
 9. **The Reference Sections below are addressed to you, not to the learner.** They are
    stage directions. Turn them into steps and deliver them one at a time. Never paste them
    at the learner.
+10. **Which tool the learner uses.** This curriculum works with Claude Code or Codex. The
+    learner's `CLAUDE.md` or `AGENTS.md` records which one; if it does not, ask once and do
+    not ask again. Where a step below has a `### Claude Code` version and a `### Codex`
+    version, deliver only theirs and do not mention the other exists. Everywhere else the
+    work is identical, so say "your assistant" rather than assuming Claude. This is about
+    the tool the learner installs and works in, not about which assistant is reading this
+    guide.
 
 About 60 minutes. Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
@@ -85,17 +92,19 @@ The unlock is not "Claude reads my email." It's "I write a query and get a *usef
 
 ## Step 1: Connect a Gmail MCP server
 
-**Already done?** Run `claude mcp list`. If a Gmail server already shows `connected`, skip
-to Step 2.
+**Already done?** Run `claude mcp list`, or `codex mcp list` if you're on Codex. If a Gmail
+server already shows connected, skip to Step 2.
 
 Time: **~10 min for Composio/Rube (OAuth); ~30+ min for self-hosted (manual auth).**
 
-You need a Gmail MCP server connected to Claude Code. There are several; pick one. The two simplest paths for a personal laptop:
+You need a Gmail MCP server connected to your assistant. MCP is a shared standard, so the same servers work with both Claude Code and Codex; only the registration command differs. There are several; pick one. The two simplest paths for a personal laptop:
 
 - **Composio / Rube.** Hosted, single OAuth flow, broad tool coverage (Gmail, Calendar, Drive, etc. behind one connector). Lowest friction for a first MCP. See `https://rube.app` or the Composio docs.
 - **A self-hosted Gmail MCP.** Several open-source options exist (e.g. workspace-mcp running locally on a port). More control, slightly more setup. Worth it if you'll want Calendar / Drive / Sheets later from the same auth.
 
-Pick one. Follow its install instructions to register the server with Claude Code at user scope (so it's available in every project, not just `~/ai-training`):
+Pick one, then register it so it's available everywhere, not just inside `~/ai-training`.
+
+### Claude Code
 
 ```
 claude mcp add --scope user <server-name> <transport-spec>
@@ -107,6 +116,36 @@ it; `<transport-spec>` is the connection string the server's docs give you, copy
 The flag that matters is `--scope user`:
 
 **Use `--scope user`.** This is not optional. Without it, Claude Code registers the server at project scope, which means it only connects when you're inside that specific directory. The failure mode: you install successfully, close the terminal, open a new session from a different directory, and the server is gone. User scope writes to `~/.claude.json` and follows you everywhere.
+
+### Codex
+
+```
+codex mcp add <server-name> -- <command-the-server-docs-give-you>
+```
+
+**What this does.** `codex mcp add` writes the server into `~/.codex/config.toml`, which
+Codex reads from every directory, so this is already the equivalent of user scope.
+Everything after the bare `--` is the command that launches the server. Environment
+variables go in with `--env KEY=VALUE` before the `--`.
+
+**Scope still bites here, just differently.** Codex also reads a project-local
+`.codex/config.toml` when you're inside that project. A server defined only there vanishes
+the moment you work from somewhere else, which is the same failure as Claude's project
+scope wearing a different hat: it works today, and tomorrow morning it's gone. Put anything
+you want everywhere in `~/.codex/config.toml`, which is what the command above does.
+
+If the server is remote rather than a local process, skip the command form and add a block
+to `~/.codex/config.toml` directly:
+
+```toml
+[mcp_servers.<server-name>]
+url = "<the server's URL>"
+bearer_token_env_var = "<ENV_VAR_HOLDING_THE_TOKEN>"
+```
+
+**What this does.** Registers a Streamable HTTP server instead of a local process. The token
+lives in an environment variable rather than in the file, so the config stays safe to read
+over someone's shoulder or commit by accident.
 
 **If you're self-hosting: keep the server running permanently.** A self-hosted MCP server is a process that must be running when Claude Code needs it. Closing Terminal kills it.
 
@@ -121,12 +160,13 @@ Verify, in a fresh terminal:
 claude mcp list
 ```
 
-**What this does.** Lists every MCP server Claude Code knows about, at any scope, and
-whether each one is currently connected.
+**What this does.** Lists every MCP server the assistant knows about, at any scope, and
+whether each one is currently connected. On Codex the command is `codex mcp list` and reads
+the same way.
 
-Your Gmail server should appear with status `connected`. If it says `failed` or `not found`, re-read the install — usually the transport URL or the OAuth token. Don't move on until `connected`.
+Your Gmail server should appear as connected. If it says `failed` or `not found`, re-read the install — usually the transport URL or the OAuth token. Don't move on until it connects.
 
-*Claude: if the user is on Composio / Rube, the OAuth flow opens a browser tab once and is stable for weeks. If they self-hosted, walk them through the OAuth dance specific to that server and the launchd/systemd setup. Either way, end on a single `connected` line in `claude mcp list`.*
+*Claude: if the user is on Composio / Rube, the OAuth flow opens a browser tab once and is stable for weeks. If they self-hosted, walk them through the OAuth dance specific to that server and the launchd/systemd setup. Either way, end on a single connected line in the list output.*
 
 ---
 

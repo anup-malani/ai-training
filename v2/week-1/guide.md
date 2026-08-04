@@ -55,6 +55,13 @@ reading a document and summarizing it.**
 9. **The Reference Sections below are addressed to you, not to the learner.** They are
    stage directions. Turn them into steps and deliver them one at a time. Never paste them
    at the learner.
+10. **Which tool the learner uses.** This curriculum works with Claude Code or Codex. The
+    learner's `CLAUDE.md` or `AGENTS.md` records which one; if it does not, ask once and do
+    not ask again. Where a step below has a `### Claude Code` version and a `### Codex`
+    version, deliver only theirs and do not mention the other exists. Everywhere else the
+    work is identical, so say "your assistant" rather than assuming Claude. This is about
+    the tool the learner installs and works in, not about which assistant is reading this
+    guide.
 
 Welcome. This is a 10-week curriculum to get you working with Claude Code at a level where "synthesize this, draft that, automate the other" stops being a multi-day chore and becomes a one-session task. You're not learning to code — you're learning a workflow.
 
@@ -83,15 +90,15 @@ Two minutes. You won't need it today, but having it ready means Session 2.6 does
 
 By the end of this session you will have:
 
-1. A working `claude` CLI on your laptop.
-2. A working directory `~/ai-training/` (or whatever name you pick) with a `CLAUDE.md` inside it.
-3. Two real files in that directory, produced by Claude in the same session:
-   - `wikipedia-summary.md` — a one-paragraph summary of a Wikipedia article you choose, fetched live with `WebFetch` and saved by Claude.
-   - `recent-event.md` — the date and headline of one public event from the last 30 days, found with `WebSearch` and saved by Claude.
+1. A working CLI on your laptop, either `claude` or `codex`.
+2. A working directory `~/ai-training/` (or whatever name you pick) with an instructions file inside it: `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex.
+3. Two real files in that directory, produced by your assistant in the same session:
+   - `wikipedia-summary.md` — a one-paragraph summary of a Wikipedia article you choose.
+   - `recent-event.md` — the date and headline of one public event from the last 30 days.
 
-Two outputs is the bar. They prove the loop works: you ask, Claude pulls real data from the live web, writes it to disk, you read it back. Everything in this curriculum is some elaboration of that loop.
+Two outputs is the bar. They prove the loop works: you ask, your assistant pulls real data, writes it to disk, you read it back. Everything in this curriculum is some elaboration of that loop.
 
-A production version of this setup looks similar — Homebrew, Node, Claude CLI, plus Gmail and Calendar MCP servers running as launchd jobs that auto-restart on crash. You're not doing the MCPs today (Session 2.5 covers that), but the destination is the same: a laptop that's a real workstation for AI-assisted work, not a chat window.
+A production version of this setup looks similar — Homebrew, Node, the CLI, plus Gmail and Calendar MCP servers running as launchd jobs that auto-restart on crash. You're not doing the MCPs today (Session 2.5 covers that), but the destination is the same: a laptop that's a real workstation for AI-assisted work, not a chat window.
 
 ---
 
@@ -130,9 +137,13 @@ Voice input. Faster than typing, especially when you're describing what you want
 
 ---
 
-## Step 2: Install Claude Code CLI (2 minutes)
+## Step 2: Install the CLI (2 minutes)
 
-**Already done?** Run `claude --version`. If it prints a version number, this step is finished. Skip to Step 2.5.
+This curriculum runs on either Claude Code or Codex. Pick one now. The examples are written against Claude Code, and everything in them transfers; where the two genuinely differ, the guide gives you both versions and your assistant hands you only the one you picked.
+
+**Already done?** Run `claude --version`, then `codex --version`. If either prints a version number, you already have that one. Tell your assistant which, and skip to Step 2.5.
+
+### Claude Code
 
 In your terminal:
 
@@ -142,23 +153,45 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 **What this does.** `curl` downloads the installer script from Anthropic. The `|` pipe hands that script straight to `bash`, which runs it without ever saving it to disk. The script puts the `claude` binary in `~/.local/bin` and adds that folder to your PATH, the list of places your shell looks when you type a command.
 
-**Worth knowing.** Piping a script into bash runs whatever that URL serves. Do it only for vendors you trust.
-
 Close and reopen the terminal, then:
 
 ```
 claude
 ```
 
-**What this does.** Your open terminal read its PATH when it started, so it doesn't know about `claude` yet. A fresh terminal picks up the new PATH, and `claude` starts an interactive session.
+It opens a browser to authenticate. Sign in with your personal Claude account. Pro and Max both work; Max is worth it once you're using this daily.
 
-It'll open a browser to authenticate. Sign in with your personal Claude account (Pro or Max — both work; Max is worth it once you're using this daily). Quick smoke test inside the session:
+### Codex
+
+In your terminal:
+
+```
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+**What this does.** Same shape as the Claude installer. `curl` downloads the script from OpenAI, the `|` pipe hands it to `sh`, which runs it without ever saving it to disk, and the script puts the `codex` binary on your PATH, the list of places your shell looks when you type a command.
+
+Close and reopen the terminal, then:
+
+```
+codex
+```
+
+It prompts you to sign in with ChatGPT the first time.
+
+---
+
+**Worth knowing.** Both installers pipe a script straight from the internet into a shell, which runs whatever that URL serves at the moment you run it. Do it only for vendors you trust. Anthropic and OpenAI qualify; the install one-liner in a random blog post does not.
+
+Whichever you installed, the reopened terminal is the part that matters. Your open terminal read its PATH when it started, so it will not find the new command until you close it and open a fresh one.
+
+Quick smoke test inside the session:
 
 ```
 What files are in my home directory? Just a quick summary.
 ```
 
-That one is a prompt, not a shell command. You're checking that Claude can actually see your filesystem, which is the whole reason this curriculum uses the CLI.
+That one is a prompt, not a shell command. You're checking that your assistant can actually see your filesystem, which is the whole reason this curriculum uses a CLI.
 
 `/exit` when done.
 
@@ -168,7 +201,7 @@ That one is a prompt, not a shell command. You're checking that Claude can actua
 
 **Already done?** Run `ls ~/ai-training`. If it exists, skip to Step 3.
 
-Make a single home for your Claude Code work *now*, before you hand Claude this guide. Doing this up front means every future session opens in the right folder, and the `CLAUDE.md` you'll write later gets picked up automatically.
+Make a single home for this work *now*, before you hand your assistant this guide. Doing this up front means every future session opens in the right folder, and the instructions file you'll write later gets picked up automatically.
 
 ```
 mkdir -p ~/ai-training
@@ -177,7 +210,7 @@ cd ~/ai-training
 
 **What this does.** `mkdir -p` creates the folder and doesn't complain if it already exists. `cd` moves your shell into it, so everything you run next happens there.
 
-The directory name is up to you — `ai-training` matches the rest of this curriculum, but if you prefer something else (`claude-master`, `briefings`, anything), use it. Whatever you pick, be consistent: `cd` into it before every `claude` session.
+The directory name is up to you — `ai-training` matches the rest of this curriculum, but if you prefer something else (`briefings`, `workbench`, anything), use it. Whatever you pick, be consistent: `cd` into it before every session.
 
 **Optional alias.** If you'd rather skip the `cd` step every time, add a one-word shortcut to your shell. Name it whatever you want — `goclaude`, `briefings`, `work`, anything you'll remember:
 
@@ -251,7 +284,11 @@ Open iTerm2, set as default terminal (iTerm2 menu → Make iTerm2 Default Term).
 
 *This is the core beat of the session. The point is to give the user a tangible "the loop works" moment by leaving real files on disk. Built-in tools only — no MCP servers (those come in 2.5).*
 
-**Output 1 — Wikipedia summary.** Pick a topic the user actually cares about (a public-policy issue they follow, a sport, a research area, an industry). Don't pick a generic example; ask them. Then run, inside `claude` from `~/ai-training`:
+**Output 1 — Wikipedia summary.** Pick a topic the user actually cares about (a public-policy issue they follow, a sport, a research area, an industry). Don't pick a generic example; ask them. Then, from `~/ai-training`:
+
+### Claude Code
+
+Inside `claude`:
 
 ```
 Use WebFetch to pull the Wikipedia article on <topic the user picked>. Write
@@ -259,34 +296,64 @@ a one-paragraph summary plus three open questions a careful reader would
 still have, and save the result to wikipedia-summary.md in this directory.
 ```
 
-*Watch what happens together. WebFetch goes out to the live web, returns the article body, Claude summarizes, and the Write tool drops the file into `~/ai-training/`. After it lands, `cat wikipedia-summary.md` so the user sees the file is real and on disk. That's the moment.*
+*WebFetch goes out to the live web, returns the article body, Claude summarizes, and the Write tool drops the file into `~/ai-training/`.*
 
-**Output 2 — recent event.** Now WebSearch:
+### Codex
+
+Codex's built-in search returns snippets rather than whole pages, so fetch the page to disk first and have Codex read it from there. In your terminal:
 
 ```
-Use WebSearch to find one significant public event from the last 30 days in
-<topic area or related space>. Save to recent-event.md: the date, the
-one-line headline, the source URL, and a single sentence on why it matters.
+curl -L -o article.html "<the Wikipedia URL for the topic the user picked>"
 ```
 
-*Same beat: file lands on disk, user reads it. They now have two real files produced by Claude pulling live data.*
+**What this does.** Same `curl` from Step 2, in a different role. `-L` follows redirects, which Wikipedia uses. `-o article.html` writes the page to that file instead of printing it to the screen.
 
-*Tell the user:* "Half the workflows in this curriculum are some shape of that loop — Claude pulls real data, writes it down, you read it back. Nothing on your machine that wasn't already public; everything from public sources."
+Then, inside `codex`:
 
-*Optional, defer if the user wants:* MCP servers (third-party tool plugins that extend Claude beyond WebSearch / WebFetch / file / shell) come in Session 2.5. For now the built-ins are enough for several real workflows.
+```
+Read article.html. Write a one-paragraph summary plus three open questions a
+careful reader would still have, and save the result to wikipedia-summary.md
+in this directory.
+```
+
+*This is the better version of the beat, so don't apologize for it. The user watches a file arrive from the internet, then watches their assistant read that file and write another one. The loop is visible in two discrete moves instead of one opaque one.*
 
 ---
 
-## Write CLAUDE.md
+*Either way: after it lands, `cat wikipedia-summary.md` so the user sees the file is real and on disk. That's the moment.*
 
-*The working directory was already created in Step 2.5. Now write the CLAUDE.md inside it — that's the file Claude reads automatically every time the user starts a session in this folder.*
-
-**Already done?** Run `ls ~/ai-training/CLAUDE.md`. If it already exists, read it back to the user and ask if they want to revise it instead of starting over.
-
-Create `CLAUDE.md` at `~/ai-training/CLAUDE.md` with this content (Claude: write this file for the user, then have them review and adjust):
+**Output 2 — recent event.** This one works the same on both tools. Inside your assistant:
 
 ```
-# Claude Code Working Directory
+Find one significant public event from the last 30 days in <topic area or
+related space>. Save to recent-event.md: the date, the one-line headline,
+the source URL, and a single sentence on why it matters.
+```
+
+*If the user is on Codex and the result looks stale, its search defaults to a cached snapshot. `--search` on the command line, or `web_search = "live"` in `~/.codex/config.toml`, switches it to live results.*
+
+*Same beat: file lands on disk, user reads it. They now have two real files produced by their assistant pulling real data.*
+
+*Tell the user:* "Half the workflows in this curriculum are some shape of that loop — your assistant pulls real data, writes it down, you read it back. Nothing on your machine that wasn't already public; everything from public sources."
+
+*Optional, defer if the user wants:* MCP servers (third-party tool plugins that extend an assistant beyond search, file, and shell access) come in Session 2.5. For now the built-ins are enough for several real workflows.
+
+---
+
+## Write the instructions file
+
+*The working directory was already created in Step 2.5. Now write the instructions file inside it — the file the assistant reads automatically every time the user starts a session in this folder. Claude Code reads `CLAUDE.md`; Codex reads `AGENTS.md`. Same job, same content, different filename.*
+
+**Already done?** Run `ls ~/ai-training/CLAUDE.md ~/ai-training/AGENTS.md`. If either exists, read it back to the user and ask if they want to revise it instead of starting over.
+
+*Write the file for the user, then have them review and adjust. Use the filename matching their tool.*
+
+```
+# Working Directory
+
+## Tooling
+- CLI: [Claude Code | Codex], installed Session 2.1.
+- Use the matching path in every session guide from here on.
 
 ## Posture
 - Personal laptop. Public, synthetic, or personal data ONLY.
@@ -297,7 +364,7 @@ Create `CLAUDE.md` at `~/ai-training/CLAUDE.md` with this content (Claude: write
 ## Background
 - Role: [the user fills in: actual job title / domain].
 - Comfortable with: [the user fills in].
-- New to: terminal-driven workflows, Claude Code, MCP servers.
+- New to: terminal-driven workflows, this CLI, MCP servers.
 
 ## Goals for this curriculum
 - Build a recurring custom briefing tool by Week 10 — topic of the user's choice.
@@ -306,7 +373,7 @@ Create `CLAUDE.md` at `~/ai-training/CLAUDE.md` with this content (Claude: write
   Drive folder.
 
 ## Tools available on this machine
-- Claude Code built-ins: WebSearch, WebFetch, file/shell access
+- CLI built-ins: web search, file and shell access
 - pandoc, markitdown, marker-pdf (document round-trip — installed Session 2.3)
 - Standard Python, Git
 - MCP servers: added incrementally starting Session 2.5
@@ -317,7 +384,11 @@ Create `CLAUDE.md` at `~/ai-training/CLAUDE.md` with this content (Claude: write
 - When I propose something internal-sounding, redirect to a public/synthetic analogue.
 ```
 
-*Tell the user:* every time they open a `claude` session in `~/ai-training`, Claude reads this file first. It's how the assistant remembers who they are and what the rules are.
+*The `## Tooling` line matters more than it looks. Every later session's guide has a Claude path and a Codex path; the assistant reads this file at session start, so it already knows which one to hand the user instead of asking again every week.*
+
+*Tell the user:* every time they open a session in `~/ai-training`, the assistant reads this file first. It's how it remembers who they are and what the rules are.
+
+*One difference worth flagging if the user is on Codex:* Codex also reads a global `~/.codex/AGENTS.md` and concatenates it with every `AGENTS.md` between the git root and the current directory, closest one winning. Claude Code reads the one in the directory the session started from. Same idea, wider net.
 
 ---
 
