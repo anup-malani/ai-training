@@ -46,7 +46,7 @@ reading a document and summarizing it.**
    stage directions. Turn them into steps and deliver them one at a time. Never paste them
    at the learner.
 
-About 60 minutes. Open a Claude Code session in `~/cms-ai-training` and hand it this guide.
+About 60 minutes. Run this from `~/cms-ai-training`, the working directory you made in Session 1.1.
 
 Posture: **public and synthetic data only.** Today's example uses a public Federal Register comment docket — that's fine. Anything you'd actually receive at the office is not, even if it's adjacent.
 
