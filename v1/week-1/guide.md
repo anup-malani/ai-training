@@ -1,5 +1,50 @@
 # Session 1.1: Setup and Posture
 
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through Session 1.1 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the error when one isn't.
+
+**If you don't have an assistant on this machine yet.** This session installs one. Do Step 1 and Step 2 below by hand, then come back and hand this file to what you just installed. If you already have Claude or Codex available anywhere else, on a work laptop or the web app, hand it this file now and let it drive the installs too.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A senior HHS or CMS policy professional on a personal macOS laptop who has
+   not lived in a terminal day to day. Write peer to peer. Do not explain the learner's own
+   field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
 Welcome. This is a 10-week curriculum to get you working with Claude Code at the level you'll need to be effective on CMS AI transformation. You're not learning to code — you're learning a workflow that turns "synthesize this, draft that, automate the other" from a multi-day chore into a one-session task. By Week 10 you should be able to ship a working tool that produces a recurring policy briefing on a topic of your choice.
 
 This session takes about 45 minutes. Setup is the first 20; the rest is posture, organization, and a short conversation so I can tailor the next nine sessions to what you actually need.
@@ -32,6 +77,8 @@ When you've read POLICY-personal-laptop.md and understood it, come back here.
 
 ## Step 1: Install Wispr Flow (2 minutes)
 
+**Already done?** Open Spotlight and type Wispr. If it launches, skip this step and move to Step 2.
+
 Voice input. Faster than typing, especially when you're describing what you want while your hands are on the keyboard.
 
 1. Open the **App Store** on your Mac (Cmd+Space → "App Store")
@@ -39,11 +86,11 @@ Voice input. Faster than typing, especially when you're describing what you want
 3. Open it; grant Accessibility permissions when prompted
 4. Default hotkey: hold **Fn**. Hold, talk, release — your words appear at the cursor.
 
-Skip if already installed.
-
 ---
 
 ## Step 2: Install Claude Code CLI (2 minutes)
+
+**Already done?** Run `claude --version`. If it prints a version number, this step is finished. Skip to Step 2.5.
 
 In your terminal:
 
@@ -51,11 +98,17 @@ In your terminal:
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
+**What this does.** `curl` downloads the installer script. The `|` pipe hands that script straight to `bash`, which runs it without ever saving it to disk. The script installs the `claude` binary into `~/.local/bin` and adds that folder to your PATH, the list of places your shell looks for commands. Your current terminal already read its PATH at startup, so it won't see `claude` until you close and reopen it.
+
+**Worth knowing.** Piping a script into bash runs whatever that URL serves. Do it only for vendors you trust.
+
 Close and reopen the terminal, then:
 
 ```
 claude
 ```
+
+**What this does.** Your open terminal read its PATH when it started, so it doesn't know about `claude` yet. A fresh terminal picks up the new PATH, and `claude` starts an interactive session.
 
 It'll open a browser to authenticate. Sign in with your personal Claude account (Pro or Max — both work; Max is worth it once you're using this daily). Quick smoke test inside the session:
 
@@ -63,13 +116,15 @@ It'll open a browser to authenticate. Sign in with your personal Claude account 
 What files are in my home directory? Just a quick summary.
 ```
 
-`/exit` when done.
+That one is a prompt, not a shell command. You're confirming Claude can actually see your filesystem, which is the foundation this whole curriculum runs on.
 
-Skip if `claude --version` already returns a version.
+`/exit` when done.
 
 ---
 
 ## Step 2.5: Set Up Your Working Directory
+
+**Already done?** Run `ls ~/cms-ai-training`. If that lists a folder instead of erroring, this step is done; skip to Step 3.
 
 Make a single home for your Claude Code work *now*, before you hand Claude this guide. Doing this up front means every future session opens in the right folder by default, and the `CLAUDE.md` you'll write later gets picked up automatically.
 
@@ -78,14 +133,20 @@ mkdir -p ~/cms-ai-training
 cd ~/cms-ai-training
 ```
 
+**What this does.** `mkdir -p` creates the folder, creates any missing parent folders along the way, and stays quiet if the folder already exists, which is what makes it safe to re-run. `cd` then moves your shell into that folder; you'll see `cd` taught in full in Session 1.3.
+
 The directory name is up to you — `cms-ai-training` matches the rest of this curriculum, but if you prefer something else (`claude-master`, `briefings`, anything), use that. Whatever you pick, be consistent: `cd` into it before every `claude` session.
 
-**Optional alias.** If you'd rather skip the `cd` step every time, add a one-word shortcut to your shell. Name it whatever you want — `goclaude`, `briefings`, `cmsai`, anything you'll remember:
+**Optional alias.** If you'd rather skip the `cd` step every time, add a one-word shortcut to your shell. Name it whatever you want — `goclaude`, `briefings`, `cmsai`, anything you'll remember.
+
+**Already done?** Run `alias goclaude` (or whatever name you picked). If it prints the alias instead of an error, skip this part.
 
 ```
 echo "alias goclaude='cd ~/cms-ai-training && claude'" >> ~/.zshrc
 source ~/.zshrc
 ```
+
+**What this does.** `echo … >>` appends the alias line to `~/.zshrc` without erasing anything already there. `~/.zshrc` is your shell's startup file, so it runs automatically every time you open a new terminal. The alias itself bundles `cd` and `claude` into one word you can type from anywhere. `source ~/.zshrc` re-runs the file immediately, so the alias works in this terminal without waiting for a fresh one.
 
 Now `goclaude` from any new terminal jumps you into the working directory and starts Claude in one step.
 
@@ -93,15 +154,7 @@ Now `goclaude` from any new terminal jumps you into the working directory and st
 
 ## Step 3: Hand Claude This Guide
 
-The rest of this session runs through Claude. From inside `~/cms-ai-training` (or whatever you named your working directory), start `claude` and paste:
-
-```
-Read the file at [path to this guide] and walk me through the Reference Sections.
-I've read POLICY-personal-laptop.md and acknowledge the public/synthetic-only rule.
-I've installed Wispr Flow and Claude Code CLI, and I'm running this from my working directory.
-```
-
-Claude takes over from here.
+The rest of this session runs through Claude. From inside `~/cms-ai-training` (or whatever you named your working directory), start `claude` and hand it this guide using the paste-prompt in "How to run this session" at the top of this file. Claude takes over from here.
 
 ---
 
@@ -134,11 +187,15 @@ Claude takes over from here.
 
 iTerm2 is a feature-richer Mac terminal than the built-in Terminal.app — it has profiles, better search, and split-pane support that the user will rely on starting Session 1.3.
 
+**Already done?** Open the Applications folder. If iTerm2 or Ghostty is already there, this step is done.
+
 Install via Homebrew (Homebrew is the standard package manager for macOS — `brew install <thing>` is how most command-line tools get installed):
 
 ```
 brew install --cask iterm2
 ```
+
+**What this does.** Homebrew is the standard package manager for macOS: it installs command-line and GUI tools into a place your system doesn't manage, so you don't have to fight macOS permissions. `--cask` tells `brew` this particular package is a full macOS application, like iTerm2, rather than a command-line tool, so it lands in `/Applications` the normal way.
 
 (If Homebrew isn't installed: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` first.)
 
@@ -150,11 +207,17 @@ Open iTerm2, set as default terminal (iTerm2 menu → Make iTerm2 Default Term).
 
 *This is the only MCP server the user needs in Week 1. It queries public CMS Medicare coverage policy — NCDs, LCDs, Federal Register coverage decisions, contractor jurisdictions. Everything it returns is already public, so it's safe on a personal laptop.*
 
+**Already done?** Run `claude mcp list`. If `cms-coverage` is already listed, skip ahead to the verification step below.
+
 In a terminal:
 
 ```
 claude mcp add --scope user --transport http cms-coverage https://mcp.deepsense.ai/cms_coverage/mcp
 ```
+
+**What this does.** `claude mcp add` registers a new MCP server so Claude can call it as a tool. `--scope user` writes the connection to `~/.claude.json`, so it follows you into every project on this machine, not just this folder; project scope, the alternative, only connects inside the directory where you ran the command. `--transport http` tells Claude this server speaks over a web URL instead of running as a local process. Wrong scope is the most common reason a server looks installed but never actually connects.
+
+**Worth knowing.** If a server ever shows up as installed but Claude can't call it, mismatched scope is the first thing to check, not the server itself.
 
 This is the deepsense.ai-hosted MCP wrapper around the public CMS Coverage Database API. No authentication required. (Documented at <https://docs.mcp.deepsense.ai/guides/cms_coverage.html>.)
 
@@ -164,6 +227,8 @@ Verify it loaded:
 claude
 > /mcp
 ```
+
+**What this does.** `/mcp` is a slash command that lists every MCP server Claude currently sees and whether each one connected.
 
 The user should see `cms-coverage` listed as connected. Try a quick test:
 
@@ -181,10 +246,14 @@ The point of the test: the user sees Claude calling a real CMS API and getting b
 
 *Set up a single working directory for the curriculum. Personal-laptop posture means everything in this folder is public or synthetic — no exceptions.*
 
+**Already done?** Run `ls ~/cms-ai-training/CLAUDE.md`. If it already exists, skip ahead and review it together instead of recreating it.
+
 ```
 mkdir -p ~/cms-ai-training
 cd ~/cms-ai-training
 ```
+
+**What this does.** Same `mkdir -p` and `cd` pattern as Step 2.5 above; if you already made this folder, this is a no-op.
 
 Create a `CLAUDE.md` at the root with the following content (Claude: write this file for the user, then have the user review and adjust):
 

@@ -17,10 +17,56 @@
 <body>
 <h1 id="session-2.6-track-a-corpus-you-cant-read-alone">Session 2.6:
 Track a corpus you can’t read alone</h1>
-<p>About 60 minutes. Open a Claude Code session in
-<code>~/ai-training</code> and hand it this guide:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-6-guide.md (or wherever you saved it) and walk me through Session 2.6.
-I&#39;ve completed Sessions 2.1 through 2.5.</code></pre>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.6 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>About 60 minutes. Run this from <code>~/ai-training</code>, the
+working directory you made in Session 2.1.</p>
 <p>Posture: <strong>public, synthetic, or personal data only.</strong>
 Today’s corpus is public — comments on a regulations.gov docket, a
 folder of NBER abstracts, public consultation responses, court filings,
@@ -36,7 +82,7 @@ individual files.</li>
 <li><code>pipeline/01-scored/scores.csv</code> — every comment scored
 1–5 on novelty and substance, with a one-sentence justification.</li>
 <li><code>pipeline/02-summarized/</code> — one-paragraph summaries for
-the items that scored 4–5 only.</li>
+the items whose novelty and substance scores add to 8 or more.</li>
 <li><code>pipeline/03-fact-checked/</code> — the same summaries after
 two parallel sub-agent fact-checkers ran on each. Items where the two
 agents agreed are clean; items where they disagreed are flagged for your
@@ -95,11 +141,13 @@ less than the size and structure.</p>
 <hr />
 <h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
 guide</h2>
-<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
-paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-6-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I&#39;ve picked &lt;docket-name&gt; as the corpus, with ~&lt;N&gt; items.</code></pre>
-<p>Claude takes over.</p>
+<p>Step 1 was yours. The rest runs through Claude. If you haven’t handed
+it this guide yet, follow “How to run this session” at the top. From
+inside <code>~/ai-training</code>, start <code>claude</code>, give it
+this file, and add one line so it knows where you are:</p>
+<pre><code>I&#39;ve picked &lt;docket-name&gt; as the corpus, with ~&lt;N&gt; items.</code></pre>
+<p>This tells Claude which corpus you picked and moves the session into
+the four-stage pipeline. Claude takes over.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
 <p><em>Claude: walk the user through the four-stage pipeline. Peer-tone.
@@ -134,6 +182,10 @@ if Wi-Fi drops mid-batch.</em></li>
 <hr />
 <h2 id="step-a-stage-0-raw-download-10-minutes">Step A — Stage 0, raw
 download (10 minutes)</h2>
+<p><strong>Already done?</strong> Check
+<code>ls corpus/&lt;docket-slug&gt;/pipeline/00-raw/</code>. If it
+already holds files matching your expected count plus a
+<code>manifest.json</code>, skip to Step B.</p>
 <p>The shape: every item from the corpus lands as a separate file in
 <code>corpus/&lt;docket-slug&gt;/pipeline/00-raw/</code>. One item per
 file, named with a stable ID (the comment ID, the issue number, the
@@ -155,6 +207,10 @@ don’t move on with a half-corpus.</p>
 <hr />
 <h2 id="step-b-stage-1-score-everything-15-minutes">Step B — Stage 1,
 score everything (15 minutes)</h2>
+<p><strong>Already done?</strong> Check
+<code>ls corpus/&lt;docket-slug&gt;/pipeline/01-scored/scores.csv</code>.
+If it exists with one row per file in <code>00-raw/</code>, skip to Step
+C.</p>
 <p>This is the first place sub-agents pay for themselves. You don’t want
 to score 100 items sequentially in one Claude conversation — context
 fills up, the model’s calibration drifts. Instead, fan out.</p>
@@ -188,6 +244,10 @@ rubric needs work before any drafts are written.</p>
 <hr />
 <h2 id="step-c-stage-2-summarize-the-high-scorers-10-minutes">Step C —
 Stage 2, summarize the high-scorers (10 minutes)</h2>
+<p><strong>Already done?</strong> Check
+<code>ls corpus/&lt;docket-slug&gt;/pipeline/02-summarized/</code>. If
+it already holds a summary for every item that scored 8 or above, skip
+to Step D.</p>
 <p>Take items where (novelty + substance) ≥ 8 — typically 5–15 items out
 of 100.</p>
 <p>In Claude:</p>
@@ -206,6 +266,10 @@ summarizer prompt needs more specificity.</p>
 <hr />
 <h2 id="step-d-stage-3-parallel-fact-check-15-minutes">Step D — Stage 3,
 parallel fact-check (15 minutes)</h2>
+<p><strong>Already done?</strong> Check
+<code>ls corpus/&lt;docket-slug&gt;/pipeline/03-fact-checked/</code>. If
+it already holds a fact-checked file for every summary in
+<code>02-summarized/</code>, skip to Step E.</p>
 <p>This is the spine of the session. Two genuinely-independent
 sub-agents fact-check each summary, with explicit instructions to
 disagree where they can.</p>
@@ -250,6 +314,9 @@ Session 2.7 formalizes both into reusable skills.</p>
 <hr />
 <h2 id="step-e-synthesize-the-report-5-minutes">Step E — Synthesize the
 report (5 minutes)</h2>
+<p><strong>Already done?</strong> Check whether
+<code>corpus/&lt;docket-slug&gt;/corpus-report.md</code> already exists
+and covers the current fact-checked set. If so, this step is done.</p>
 <p>In Claude:</p>
 <pre><code>Read every clean and agreed-issue summary in
 pipeline/03-fact-checked/. Synthesize a one-page corpus-report.md with:
@@ -290,6 +357,9 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--print</span> <span class="st">&quot;Fetch regulations.gov notices for docket X and save to pipeline/00-raw/regs/&quot;</span> <span class="kw">&amp;</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--print</span> <span class="st">&quot;Fetch NBER abstracts (CS section) and save to pipeline/00-raw/nber/&quot;</span> <span class="kw">&amp;</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">wait</span></span></code></pre></div>
+<p><strong>What this does.</strong> Each <code>&amp;</code> sends that
+<code>claude --print</code> call into the background so the three
+fetches run at once instead of one after another.</p>
 <p><code>wait</code> blocks until all background jobs finish. Then your
 scoring step runs on the merged <code>00-raw/</code> directory, same as
 before.</p>

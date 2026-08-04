@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Session 1.3</title>
+<title>Session 1.3: Two Terminals and Headless Agents</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
   h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
@@ -17,6 +17,55 @@
 <body>
 <h1 id="session-1.3-two-terminals-and-headless-agents">Session 1.3: Two
 Terminals and Headless Agents</h1>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 1.3 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A senior HHS or CMS policy professional
+on a personal macOS laptop who has not lived in a terminal day to day.
+Write peer to peer. Do not explain the learner’s own field back to
+them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
 <p>About 60 minutes. Open a Claude Code session in
 <code>~/cms-ai-training</code> and hand it this guide.</p>
 <p>Posture: <strong>public and synthetic data only.</strong> Today’s
@@ -48,6 +97,8 @@ need to download.</p>
 <p>Then the round-trip the user learned in Session 1.2:</p>
 <pre><code>Read ~/cms-ai-training/fr-source.md. Draft a one-page synthesis memo (hypothetical exercise) with: what&#39;s proposed, who it affects, the comment period dates, and the three substantive questions CMS is asking the public to weigh in on. Save to ~/cms-ai-training/fr-memo.md.</code></pre>
 <pre><code>pandoc ~/cms-ai-training/fr-memo.md --reference-doc=~/cms-ai-training/templates/memo-template.docx -o ~/cms-ai-training/fr-memo.docx</code></pre>
+<p><strong>What this does.</strong> Same <code>pandoc</code> conversion
+from Session 1.2, pointed at today’s memo and the same template.</p>
 <p><em>Claude: don’t dwell. The point is fluency. If the user can do the
 round-trip in 15 minutes without re-reading the Session 1.2 guide, the
 habit is forming.</em></p>
@@ -83,8 +134,20 @@ in this curriculum from here forward.</p>
 <p>Left:</p>
 <pre><code>cd ~/cms-ai-training
 claude</code></pre>
+<p><strong>What this does.</strong> <code>cd</code> changes which
+directory your shell is sitting in, and every command you run afterward
+is interpreted relative to that location. Claude Code reads
+<code>CLAUDE.md</code> from whatever directory you started it in, which
+is why this curriculum always has you <code>cd</code> into
+<code>~/cms-ai-training</code> first, so Claude picks up the project
+context from earlier sessions. <code>claude</code> then starts the
+interactive session there, same as every session so far.</p>
 <p>Right:</p>
 <pre><code>cd ~/cms-ai-training</code></pre>
+<p><strong>What this does.</strong> Same <code>cd</code>, same
+directory. This shell needs to start in <code>~/cms-ai-training</code>
+too, since the headless jobs below assume that as their working
+directory.</p>
 <p>(No <code>claude</code> in the right one — the user will launch
 headless jobs there.)</p>
 <hr />
@@ -96,6 +159,15 @@ Register notice from Assignment 1.</p>
 <p>In the right terminal:</p>
 <pre><code>claude -p &quot;Fetch the comment docket for CMS docket &lt;DOCKET-ID&gt; from regulations.gov (public). For each of the first 30 comments, extract: commenter type (individual / org / industry / advocacy), one-sentence summary of position, and whether they support, oppose, or are neutral on the proposed rule. Output as a markdown table at ~/cms-ai-training/comments-summary.md.&quot; &gt; ~/cms-ai-training/agent-run.log 2&gt;&amp;1 &amp;
 echo &quot;Agent PID: $!&quot;</code></pre>
+<p><strong>What this does.</strong> <code>-p</code> runs Claude Code
+non-interactively: it takes the prompt as an argument, works the job to
+completion, and exits instead of waiting for you to type anything.
+<code>&gt; ~/cms-ai-training/agent-run.log 2&gt;&amp;1</code> sends both
+normal output and errors to that log file instead of your screen, and
+the trailing <code>&amp;</code> backgrounds the job so your prompt
+returns right away. <code>echo "Agent PID: $!"</code> prints the process
+ID Claude just assigned, which is what you’d hand to <code>kill</code>
+if the job needs to be stopped.</p>
 <p><em>Claude: walk them through what each piece does — <code>-p</code>
 is non-interactive, the prompt is the job,
 <code>&gt; file 2&gt;&amp;1</code> redirects stdout and stderr,
@@ -110,8 +182,15 @@ will inform, in parallel with the agent doing the lookup.</p>
 minutes)</h3>
 <p>When the right-terminal prompt returns, the agent is done.</p>
 <pre><code>cat ~/cms-ai-training/comments-summary.md | head -50</code></pre>
+<p><strong>What this does.</strong> <code>cat</code> prints a file
+straight to your terminal, no editor required. Piping it into
+<code>head -50</code>, the same <code>|</code> pattern from Session 1.1,
+just caps the output at the first 50 lines so a long comment table
+doesn’t scroll past what fits on screen.</p>
 <p>Then bring it into the interactive session:</p>
 <pre><code>Read ~/cms-ai-training/comments-summary.md. Summarize the comment landscape in 4 bullets — who&#39;s saying what, where the genuine disagreement is, and any commenter type that&#39;s underrepresented relative to who&#39;s affected.</code></pre>
+<p>This turns the raw table from Step 2 into a plain-language read on
+where the docket actually stands, the reason this step exists.</p>
 <p><em>Claude: review with the user. Be honest about quality — headless
 agents on public dockets get the obvious stuff right and miss nuance.
 The right framing: this is excellent for </em>first-pass triage on
@@ -122,8 +201,14 @@ But it tells them which ones matter.</em></p>
 Structured-data output (10 minutes)</h3>
 <p>The same job, but with JSON output for downstream tooling:</p>
 <pre><code>claude -p &quot;Same comment docket. Output as a JSON array, one object per comment, with fields: commenter_id, commenter_type, position (support|oppose|neutral|mixed), confidence (high|medium|low), one_line_summary.&quot; --output-format json &gt; ~/cms-ai-training/comments.json 2&gt;&amp;1 &amp;</code></pre>
+<p><strong>What this does.</strong> Same headless pattern as Step 2,
+with <code>--output-format json</code> added so the result comes back as
+structured data instead of a markdown table.</p>
 <p>When done:</p>
 <pre><code>cat ~/cms-ai-training/comments.json | python3 -m json.tool | head -40</code></pre>
+<p><strong>What this does.</strong> Same <code>cat</code> pattern as
+Step 3, piped through <code>python3 -m json.tool</code> first to
+pretty-print the JSON before paging through the first 40 lines.</p>
 <p>JSON is the foundation of building tools on top of Claude. Session
 1.6 turns this kind of pattern into a custom CLI tool. Today, just
 notice that the same task can produce structured data ready for further
@@ -135,6 +220,9 @@ in parallel (bonus, if time)</h3>
 <pre><code>claude -p &quot;Same docket. Identify the three most substantive technical critiques of the proposed rule (specific provisions, specific evidence). One paragraph each.&quot; &gt; ~/cms-ai-training/critiques.md 2&gt;&amp;1 &amp;
 
 claude -p &quot;Same docket. Identify the three most substantive supportive comments — what specific evidence or experience are they citing? One paragraph each.&quot; &gt; ~/cms-ai-training/support.md 2&gt;&amp;1 &amp;</code></pre>
+<p><strong>What this does.</strong> Same headless pattern twice over,
+each one backgrounded on its own, so both jobs run at the same time
+instead of one after the other.</p>
 <p>Two PIDs printed. Two backgrounded jobs. Wait for both. Read both.
 The pattern is: when work decomposes into independent jobs, fan them
 out. The user’s not the bottleneck.</p>

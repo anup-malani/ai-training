@@ -6,12 +6,52 @@ techniques: [C4-md-roundtrip, C14-memory, C16-output-critique, C2-context, C3-bu
 
 # Session 2.3: Draft a memo with multiple outline + draft revisions
 
-About 60 minutes. Open a Claude Code session in `~/ai-training` and hand it this guide:
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
 
 ```
-Read the file at /Users/<you>/ai-training/week-3-guide.md (or wherever you saved it) and walk me through Session 2.3.
-I've completed Sessions 2.1 and 2.2.
+Walk me through Session 2.3 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
 ```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture: **public, synthetic, or personal data only.** Today's source is a public document — a working paper, a Federal Register notice, a published report. The output is a hypothetical synthesis memo drawn entirely from that public source. No internal positions; no work-product.
 
@@ -61,20 +101,19 @@ title, author/source, date, and the URL. <slug> is a short kebab-case name
 based on the topic — e.g. fomc-march-2026, nber-w34211, eu-ai-act-review.
 ```
 
-`<slug>` matters. Every memo lives at `memos/<slug>/`; the slug is how you'll find it three months from now.
+This is a prompt, not a shell command. Claude fetches the page and writes the file for you, and the header line is what lets you trace the memo back to its source later. `<slug>` matters. Every memo lives at `memos/<slug>/`; the slug is how you'll find it three months from now.
 
 ---
 
 ## Step 2: Hand Claude this guide
 
-From inside `~/ai-training`, start `claude` and paste:
+Step 1 was yours. The rest runs through Claude. If you haven't handed it this guide yet, follow "How to run this session" at the top. From inside `~/ai-training`, start `claude`, give it this file, and add one line so it knows where you are:
 
 ```
-Read the file at /Users/<you>/ai-training/week-3-guide.md (or wherever you saved it) and walk me through the Reference Sections.
 I've fetched a public source to memos/<slug>/source.md.
 ```
 
-Claude takes over.
+Claude takes over from here, running the spec-to-docx pipeline below one step at a time.
 
 ---
 
@@ -213,11 +252,15 @@ drafts/05-final.md. This is the final draft.
 
 ## Step E — Convert to .docx (5 minutes)
 
-If pandoc isn't installed yet, install (this is the second session for some users — first for others):
+**Already done?** Run `pandoc --version`. If it prints a version, pandoc is already installed. Skip straight to the conversion below.
+
+Install pandoc:
 
 ```
 brew install pandoc
 ```
+
+**What this does.** `pandoc` converts documents between formats, markdown in, `.docx` out, without losing headings, lists, or structure. `brew install` puts it on your PATH the same way it installed everything else back in Session 2.1. You do this once; every future memo reuses the same install.
 
 Then in `~/ai-training/memos/<slug>/`:
 
@@ -225,6 +268,8 @@ Then in `~/ai-training/memos/<slug>/`:
 pandoc drafts/05-final.md -o memo.docx
 open memo.docx
 ```
+
+**What this does.** `pandoc` reads the markdown file and writes a new `.docx` file with the same content, translating each markdown construct into its Word equivalent. `-o memo.docx` names the output file; the markdown source is untouched. `open` then launches that file in whatever app macOS has set for `.docx`, normally Word or Pages.
 
 The `.docx` opens in Word (or Pages). It's a real Word document — headings as headings, lists as lists, structure preserved. The text the user saw as plain markdown is now a leadership-ready document.
 
@@ -236,7 +281,11 @@ pandoc drafts/05-final.md \
   -o memo.docx
 ```
 
-*Claude: if the user doesn't have the template yet, build it together: open Word, set Times New Roman 12pt body, 1" margins, save as `~/ai-training/templates/memo-template.docx`. Five minutes once. From here every memo automatically gets that look.*
+**What this does.** Same conversion, but `--reference-doc` points pandoc at a `.docx` whose paragraph and heading styles it copies into the output, instead of pandoc's plain defaults. Build the reference file once; every future run with this flag inherits the same look.
+
+**Already done?** Run `ls ~/ai-training/templates/memo-template.docx`. If that lists the file, skip building it and go straight to using the command above.
+
+*Claude: build the template together: open Word, set Times New Roman 12pt body, 1" margins, save as `~/ai-training/templates/memo-template.docx`. Five minutes once. From here every memo automatically gets that look.*
 
 **Iterate in markdown, not in Word.** The docx is the final-step output. Edits go in `drafts/`, not in `memo.docx`. If the user catches a typo in Word, they fix it in `drafts/05-final.md` and re-run pandoc. Discipline this from the start; otherwise the markdown drafts and the docx drift apart and you lose the audit trail.
 
@@ -252,7 +301,7 @@ pandoc drafts/05-final.md \
 - **Voice as a discrete pass.** Voice critique is its own iteration cycle, run *after* the structural revisions are done. Mixing voice and structure in one pass produces tangled feedback. Session 2.7 formalizes this with a `voice-critic` skill conditioned on the user's own writing samples.
 - **Final-step-only docx conversion.** Iterate in markdown; convert at the end. The reference template makes the visual pass automatic.
 - **Memos as a directory pattern.** `memos/<slug>/{source.md, memo-spec.md, drafts/, memo.docx}`. Standardize the layout; later sessions will run scripts across it.
-- **Git as safety net** (preview, no setup today). When you start trusting versioned drafts more than mid-file edits, the next move is `git init` inside `~/ai-training/` so even bad revisions can be undone. Session 2.5 sets this up properly.
+- **Git as safety net** (preview, no setup today). When you start trusting versioned drafts more than mid-file edits, the next move is `git init` inside `~/ai-training/` so even bad revisions can be undone. The bonus website session covers Git properly, including the commit-before-you-let-an-AI-edit habit.
 
 ---
 

@@ -19,13 +19,59 @@ you</title>
 <h1
 id="session-2.7-make-claude-sound-like-you-and-not-lie-to-you">Session
 2.7: Make Claude sound like you, and not lie to you</h1>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.7 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
 <p>About 75 minutes. This is the longest session so far — two practice
 tasks instead of one, because the two AI fault lines (voice and
 hallucination) deserve direct treatment.</p>
-<p>Open a Claude Code session in <code>~/ai-training</code> and hand it
-this guide:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-7-guide.md (or wherever you saved it) and walk me through Session 2.7.
-I&#39;ve completed Sessions 2.1 through 2.6.</code></pre>
+<p>Run this from <code>~/ai-training</code>, the working directory you
+made in Session 2.1.</p>
 <p>Posture: <strong>public, synthetic, or personal data only.</strong>
 The voice samples you provide are <em>your own writing</em> — that’s
 personal, not internal-work. If your only writing samples are
@@ -97,6 +143,9 @@ defense was previewed in 2.3 (Claude critiqued its own memo draft) and
 id="step-1-gather-your-voice-samples-10-minutes-do-before-opening-claude">Step
 1: Gather your voice samples (10 minutes — do before opening
 Claude)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/voice-samples</code>. If it already holds 5 or
+more files, skip ahead to Step 2.</p>
 <p>Before the session, gather 5–10 samples of your own writing. They
 should be:</p>
 <ul>
@@ -113,6 +162,9 @@ profile.</li>
 <p>Save each as a separate file in
 <code>~/ai-training/voice-samples/</code>:</p>
 <pre><code>mkdir -p ~/ai-training/voice-samples</code></pre>
+<p><strong>What this does.</strong> Same <code>mkdir -p</code> pattern
+as Session 2.1: creates the folder and does nothing if it’s already
+there.</p>
 <p>One sample per file. Naming convention:
 <code>&lt;genre&gt;-&lt;date&gt;-&lt;short-slug&gt;.md</code>. Example:
 <code>email-2025-09-shay-intro.md</code>,
@@ -123,10 +175,13 @@ diminishing returns at the profile-building stage.</p>
 <hr />
 <h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
 guide</h2>
-<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
-paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-7-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I&#39;ve gathered &lt;N&gt; voice samples in voice-samples/.</code></pre>
+<p>Step 1 was yours. The rest runs through Claude. If you haven’t handed
+it this guide yet, follow “How to run this session” at the top. From
+inside <code>~/ai-training</code>, start <code>claude</code>, give it
+this file, and add one line so it knows where you are:</p>
+<pre><code>I&#39;ve gathered &lt;N&gt; voice samples in voice-samples/.</code></pre>
+<p>This second handoff tells Claude your samples are ready, so it moves
+straight to building the profile instead of re-covering Step 1.</p>
 <p>Claude takes over.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
@@ -160,6 +215,9 @@ end of the session. The 2.3 memo is a good default.</em></li>
 <h1 id="half-a-voice">Half A — Voice</h1>
 <h2 id="step-a1-build-voice-profile.md-15-minutes">Step A1 — Build
 voice-profile.md (15 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/voice-profile.md</code>. If it exists, skip to
+Step A2.</p>
 <p>In Claude:</p>
 <pre><code>Read every file in ~/ai-training/voice-samples/. For each, attend to:
 
@@ -178,6 +236,9 @@ these dimensions. For each finding, quote at least one specific sample
 phrase as evidence. Save to ~/ai-training/voice-profile.md.
 
 Then read the profile back to me, section by section.</code></pre>
+<p>This is the prompt that does the real analysis: Claude reads your
+samples directly and pulls out patterns, rather than describing your
+voice in the abstract.</p>
 <p><em>Claude: this is the most important file in the voice half. Be
 specific. “The writer is concise” is useless; “average sentence is 14–18
 words; rarely above 25; the writer breaks long sentences with em-dashes
@@ -192,6 +253,11 @@ checking more samples.</em></p>
 <hr />
 <h2 id="step-a2-build-the-voice-check-slash-command-10-minutes">Step A2
 — Build the <code>/voice-check</code> slash command (10 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/.claude/commands/voice-check.md</code>. If it
+exists, skip to Step A3.</p>
+<p>This file becomes the <code>/voice-check</code> command; the path you
+type after the command name fills in <code>$ARGUMENTS</code>.</p>
 <p>Create
 <code>~/ai-training/.claude/commands/voice-check.md</code>:</p>
 <pre><code>Read ~/ai-training/voice-profile.md, then read the file at $ARGUMENTS (the user
@@ -222,6 +288,11 @@ writing, the profile is wrong; fix it.</em></p>
 /voice-check on a real draft (5 minutes)</h2>
 <p>Pick the candidate draft. The 2.3 memo is the obvious choice.</p>
 <pre><code>/voice-check ~/ai-training/memos/&lt;slug&gt;/drafts/v3-final.md</code></pre>
+<p><strong>What this does.</strong> This runs the custom slash command
+built a moment ago. Claude reads the file at the path given, compares it
+against <code>voice-profile.md</code>, and returns a list of places the
+draft drifts away from how the user actually writes. Nothing is changed
+on disk yet; this pass only reports.</p>
 <p>Read the flags together. Most should be plausible. Some won’t be —
 let the user judge. Have Claude apply the user-accepted flags as a
 revision:</p>
@@ -235,6 +306,11 @@ dozen sentences re-cast in the user’s actual voice.</p>
 id="step-b1-build-the-fact-check-debate-slash-command-15-minutes">Step
 B1 — Build the <code>/fact-check-debate</code> slash command (15
 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/.claude/commands/fact-check-debate.md</code>. If
+it exists, skip to Step B2.</p>
+<p>Same <code>$ARGUMENTS</code> pattern as <code>/voice-check</code>
+above.</p>
 <p>Create
 <code>~/ai-training/.claude/commands/fact-check-debate.md</code>:</p>
 <pre><code>Read the file at $ARGUMENTS (the user passes a path).
@@ -276,6 +352,11 @@ structure looks right.</em></p>
 B2 — Run /fact-check-debate on the same draft (10 minutes)</h2>
 <p>Now run the fact-check on v4 (the voice-revised memo):</p>
 <pre><code>/fact-check-debate ~/ai-training/memos/&lt;slug&gt;/drafts/v4-voiced.md</code></pre>
+<p><strong>What this does.</strong> This fires the second custom slash
+command. It sends the draft to two sub-agents that check the same claims
+independently and are told to disagree openly. Where they agree a claim
+is wrong, that is a real problem. Where they disagree, that disagreement
+is the uncertainty signal worth the user’s attention.</p>
 <p>The output should be a <code>v4-voiced-fact-check.md</code> with
 three sections (clean, agreed, disputed).</p>
 <p>Read the agreed-issues together. These are claims the user should fix

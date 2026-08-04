@@ -1,6 +1,53 @@
 # Session 1.7: Federal Register, regulations.gov, and Prompt Injection
 
-About 60 minutes. Open a Claude Code session in `~/cms-ai-training` and hand it this guide.
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through Session 1.7 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A senior HHS or CMS policy professional on a personal macOS laptop who has
+   not lived in a terminal day to day. Write peer to peer. Do not explain the learner's own
+   field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/cms-ai-training`, the working directory you made in
+Session 1.1.
 
 Posture: **public and synthetic data only.** Federal Register and regulations.gov are public APIs serving public content — both are fair game. The injection-defense material in this session is mandatory before you put any of this on the developer laptop.
 
@@ -30,6 +77,8 @@ Have Claude show the user the schema:
 Show me the federalregister.gov v1 API. What's the search endpoint, what filters does it accept (agency, date, document type, term), and what fields come back? Don't make a request yet — just describe.
 ```
 
+**Already done?** Run `ls ~/cms-ai-training/tools/fr_search.py`. If it exists, skip to Run it, below.
+
 Then run a real query from a Python script `~/cms-ai-training/tools/fr_search.py`:
 
 ```
@@ -48,18 +97,28 @@ git add -A && git commit -m "pre-claude: build fr_search"
 python3 tools/fr_search.py "wearable cardiac monitors"
 ```
 
+**What this does.** Commits your work before Claude touches anything, the pre-claude habit from Session 1.4, then runs the script against a real topic, the same script-execution pattern as Session 1.6.
+
 Wire it into `briefing.py` — the briefing should now incorporate FR results from this script alongside cms-coverage NCD/LCD data.
 
 ---
 
 ## Assignment 3: regulations.gov API (10 minutes)
 
-regulations.gov has a public API at `api.regulations.gov/v4`. **Requires a free API key** — the user should get one from `api.data.gov/signup/`. Personal email is fine. Add it to their shell:
+regulations.gov has a public API at `api.regulations.gov/v4`. **Requires a free API key** — the user should get one from `api.data.gov/signup/`. Personal email is fine.
+
+**Already done?** Run `echo $REGULATIONS_GOV_API_KEY`. If it prints a value, skip ahead to the script below.
+
+Add it to their shell:
 
 ```
 echo 'export REGULATIONS_GOV_API_KEY=...' >> ~/.zshrc
 source ~/.zshrc
 ```
+
+**What this does.** Appends the key to the shell profile and reloads it, the same `echo … >>` and `~/.zshrc` pattern from Session 1.1.
+
+**Already done?** Run `ls ~/cms-ai-training/tools/comments_fetch.py`. If it exists, skip to the pre-claude commit step below.
 
 Then a script `~/cms-ai-training/tools/comments_fetch.py`:
 

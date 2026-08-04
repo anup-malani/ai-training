@@ -6,12 +6,52 @@ techniques: [C14-memory, C10-skills, C7-git-safety, C2-context]
 
 # Session 2.5: Make Claude remember (across sessions and across breakages)
 
-About 60 minutes. Open a Claude Code session in `~/ai-training` and hand it this guide:
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
 
 ```
-Read the file at /Users/<you>/ai-training/week-5-guide.md (or wherever you saved it) and walk me through Session 2.5.
-I've completed Sessions 2.1 through 2.4.
+Walk me through Session 2.5 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
 ```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture: **public, synthetic, or personal data only.** Memory infrastructure today is about the structure of the working directory itself — what gets remembered, where, and how. Nothing internal lands in CLAUDE.md or MEMORY.md.
 
@@ -56,19 +96,6 @@ The self-tech-support half is what keeps that system alive when something breaks
 
 ---
 
-## Step 1: Hand Claude this guide
-
-From inside `~/ai-training`, start `claude` and paste:
-
-```
-Read the file at /Users/<you>/ai-training/week-5-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I've completed Sessions 2.1 through 2.4.
-```
-
-Claude takes over.
-
----
-
 # Reference Sections
 
 *Claude: walk the user through the memory system build, then the deliberate-breakage exercise. Peer-tone. Two rules:*
@@ -90,6 +117,9 @@ Claude takes over.
 ---
 
 ## Step A — Expand CLAUDE.md (10 minutes)
+
+**Already done?** Open `~/ai-training/CLAUDE.md`. If Background, Goals, Tools, and Working
+style are already filled in rather than the Session 2.1 skeleton, skip to Step B.
 
 The CLAUDE.md from Session 2.1 was a skeleton. Today it gets real. Keep the existing structure; add what's missing.
 
@@ -143,6 +173,10 @@ The CLAUDE.md is permanent rules. It changes infrequently. When it changes, the 
 
 ## Step B — Write a real MEMORY.md file (15 minutes)
 
+**Already done?** Open `~/ai-training/MEMORY.md`. If it already has sections for Memo
+conventions, Inbox triage, and Connected MCP servers beyond the Session 2.4 figure
+preferences, skip to Step C.
+
 `~/ai-training/MEMORY.md` already has the figure preferences section from 2.4. Now expand it.
 
 The right structure for your MEMORY.md file:
@@ -187,6 +221,9 @@ The Index at the top is the read-first map. When your MEMORY.md file grows, the 
 ---
 
 ## Step C — Start session-log.md (5 minutes)
+
+**Already done?** Run `ls ~/ai-training`. If `session-log.md` is already there with entries
+through Session 2.4, skip to Step D.
 
 `session-log.md` is chronological. One entry per substantive session, written at the end. Each entry is short — 5–10 lines. Always include the Claude Code session ID so you can re-enter the exact conversation later if you left something mid-task.
 
@@ -233,11 +270,17 @@ Append-only. Never edit a past entry; if context updates, write a new entry refe
 
 ## Step D — Build the `/refresh` slash command (10 minutes)
 
+**Already done?** Run `ls ~/ai-training/.claude/commands`. If `refresh.md` is already
+there, skip to Step E.
+
 A slash command is just a markdown file in `.claude/commands/` that Claude reads when you type the slash name.
 
 ```
 mkdir -p ~/ai-training/.claude/commands
 ```
+
+**What this does.** Creates the `.claude/commands` folder Claude Code checks for slash
+commands, the same `mkdir -p` pattern as Session 2.1.
 
 Create `~/ai-training/.claude/commands/refresh.md`:
 
@@ -250,7 +293,7 @@ After reading, give me a 3-line summary: (a) what kind of project this is,
 ask what we're working on today.
 ```
 
-**Why this pattern (not a CLAUDE.md reference):** CLAUDE.md auto-loads on every session start. Your MEMORY.md file does not — and that's intentional. MEMORY.md file grows over time; you don't want it pulled into context on every session regardless of what you're doing. Instead, `/refresh` loads your MEMORY.md file on demand. Type it when you start a session and want full context. Skip it for a quick one-off task.
+**Worth knowing.** CLAUDE.md auto-loads into every session, so anything that grows over time, like MEMORY.md, has to load on demand instead or it would bloat every session regardless of what you're doing. That's what `/refresh` is for: type it when you want full context, skip it for a quick one-off task.
 
 For global scope (available in any project, not just `~/ai-training`), create the file at `~/.claude/commands/refresh.md` instead.
 
@@ -259,6 +302,9 @@ Save. Now in any Claude session opened from `~/ai-training/`, typing `/refresh` 
 ```
 /refresh
 ```
+
+**What this does.** Runs the saved prompt in `refresh.md`, pulling MEMORY.md and the
+recent session-log into this session on demand.
 
 *Claude: confirm the command resolves and you read the MEMORY.md file and session-log.md. The 3-line summary should reflect what's actually in those files, not generic platitudes.*
 
@@ -276,7 +322,7 @@ Now break something. Pick something low-risk but real:
 
 Pick one. Make the change.
 
-Now diagnose and fix. With Claude:
+Now diagnose and fix, so the decision record below describes something real instead of a guess. With Claude:
 
 ```
 Something feels off — I notice [symptom]. Walk me through diagnosis.
@@ -291,6 +337,9 @@ Once it's fixed, write the decision record. Create `~/ai-training/decisions/`:
 ```
 mkdir -p ~/ai-training/decisions
 ```
+
+**What this does.** Creates the `decisions/` folder, the same `mkdir -p` pattern as
+Session 2.1.
 
 Then `decisions/2026-05-06-mcp-server-recovery.md` (or whatever today's date and the appropriate slug):
 

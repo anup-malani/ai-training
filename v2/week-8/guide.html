@@ -17,10 +17,56 @@
 <body>
 <h1 id="session-2.8-a-daily-brief-that-wakes-up-before-you-do">Session
 2.8: A daily brief that wakes up before you do</h1>
-<p>About 75 minutes. Open a Claude Code session in
-<code>~/ai-training</code> and hand it this guide:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-8-guide.md (or wherever you saved it) and walk me through Session 2.8.
-I&#39;ve completed Sessions 2.1 through 2.7.</code></pre>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.8 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>Run this from <code>~/ai-training</code>, the working directory you
+made in Session 2.1. About 75 minutes.</p>
 <p>Posture: <strong>public, synthetic, or personal data only.</strong>
 The brief reads from your own calendar, your own personal Gmail, and
 public sources (Hacker News, FRED, etc.). Nothing client-internal.
@@ -93,14 +139,19 @@ self-host).</li>
 <code>pip3 install --user requests</code>.</li>
 </ol>
 <pre><code>claude mcp list   # confirm both Gmail and Calendar show connected</code></pre>
+<p><strong>What this does.</strong> Lists every MCP server Claude Code
+has configured for this project and shows whether each one is connected
+right now.</p>
 <hr />
 <h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
 guide</h2>
-<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
-paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-8-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-Gmail and Calendar MCPs are connected.</code></pre>
-<p>Claude takes over.</p>
+<p>Step 1 was yours. The rest runs through Claude. If you haven’t handed
+it this guide yet, follow “How to run this session” at the top. From
+inside <code>~/ai-training</code>, start <code>claude</code>, give it
+this file, and add one line so it knows where you are:</p>
+<pre><code>Gmail and Calendar MCPs are connected.</code></pre>
+<p>Claude takes over from here, walking through the script build, the
+launchd schedule, and the failure-email pattern one step at a time.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
 <p><em>Claude: walk the user through the script build, the schedule
@@ -134,6 +185,9 @@ anyone in [list], or marked urgent; and three things in
 <hr />
 <h2 id="step-a-write-briefing.py-25-minutes">Step A — Write
 <code>briefing.py</code> (25 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/briefing.py</code>. If it exists, skip to Step
+B.</p>
 <p>Build the script with the user. Skeleton at
 <code>~/ai-training/briefing.py</code>:</p>
 <div class="sourceCode" id="cb4"><pre
@@ -249,9 +303,28 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 <span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
 <p>Save and make executable:</p>
 <pre><code>chmod +x ~/ai-training/briefing.py</code></pre>
+<p><strong>What this does.</strong> <code>chmod +x</code> sets the
+executable bit on <code>briefing.py</code>, marking it as a file the
+shell is allowed to run directly instead of just read. That pairs with
+the <code>#!/usr/bin/env python3</code> line at the top of the file, the
+shebang, which tells the system which interpreter should run the rest of
+the file. Together they let you invoke the script as
+<code>./briefing.py</code> instead of typing <code>python3</code> every
+time. Skip <code>chmod +x</code> and <code>./briefing.py</code> fails
+with a permissions error even though the shebang line is correct.</p>
+<p><strong>Worth knowing.</strong> Both invocations in this guide, the
+manual test below and the launchd job in Step B, call
+<code>python3 briefing.py</code> directly, so the executable bit isn’t
+load-bearing here. It matters once you or a teammate runs
+<code>./briefing.py</code> on its own, which is the more common pattern
+outside this guide.</p>
 <p>Run it now to test:</p>
 <pre><code>python3 ~/ai-training/briefing.py
 cat ~/ai-training/briefs/$(date +%Y-%m-%d).md</code></pre>
+<p><strong>What this does.</strong> <code>python3</code> runs the script
+once, exactly like the launchd job will every morning, and
+<code>cat</code> prints the brief it just wrote so you can check the
+output immediately.</p>
 <p>The brief lands as a markdown file. Read it together. The structure
 should be: Must-Do (calendar + urgent email) on top, Strategic-3 (public
 news + the rest of email) below. Iterate the prompt strings inside
@@ -264,6 +337,9 @@ bottleneck is rarely the script — it’s the MCP latency.</em></p>
 <hr />
 <h2 id="step-b-schedule-with-launchd-15-minutes">Step B — Schedule with
 launchd (15 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>launchctl list | grep morning-brief</code>. If it prints a line,
+the job is already scheduled. Skip to Step C.</p>
 <p>launchd is macOS’s native scheduler. The relevant pieces: a
 <code>.plist</code> file in <code>~/Library/LaunchAgents/</code>, a
 <code>StartCalendarInterval</code> for wall-clock triggers, and
@@ -307,6 +383,14 @@ class="sourceCode xml"><code class="sourceCode xml"><span id="cb7-1"><a href="#c
 Then load:</p>
 <pre><code>launchctl load ~/Library/LaunchAgents/com.&lt;you&gt;.morning-brief.plist
 launchctl list | grep morning-brief</code></pre>
+<p><strong>What this does.</strong> <code>launchctl load</code> reads
+the plist and registers it with launchd, the background process that
+manages scheduled jobs on macOS. From that point on, launchd owns
+triggering the script at 6:00 AM, even after you close the terminal or
+reboot the machine. <code>launchctl list | grep morning-brief</code>
+confirms the job registered; a matching line means launchd knows about
+it. <code>launchctl unload</code>, used later to test the schedule,
+reverses this and removes the job.</p>
 <p>Three traps to flag explicitly with the user:</p>
 <ol type="1">
 <li><strong><code>unset CLAUDECODE</code>.</strong> When launchd invokes
@@ -331,12 +415,21 @@ surprised.</li>
 <pre><code>launchctl unload ~/Library/LaunchAgents/com.&lt;you&gt;.morning-brief.plist
 # edit the plist to a time 2 min from now
 launchctl load ~/Library/LaunchAgents/com.&lt;you&gt;.morning-brief.plist</code></pre>
+<p><strong>What this does.</strong> Same
+<code>launchctl unload</code>/<code>load</code> cycle as above:
+unloading drops the current schedule, the manual edit swaps in a
+near-term trigger, and loading registers it again so you can watch it
+fire without waiting until tomorrow.</p>
 <p>Wait. A new brief should land in <code>briefs/</code>. If it doesn’t,
 check <code>briefs/launchd.err</code> for the failure. After the test
 fires, change back to 6:00 AM and reload.</p>
 <hr />
 <h2 id="step-c-failure-email-pattern-10-minutes">Step C — Failure-email
 pattern (10 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>grep email_failure ~/ai-training/briefing.py</code>. If it prints
+a matching line, this step is already done. Skip ahead to Micro-skills
+introduced.</p>
 <p>Scheduled jobs fail silently more often than they succeed silently.
 The discipline: if the script errors, send yourself an email. Add to the
 bottom of <code>briefing.py</code> (replace <code>USER_EMAIL</code> with
@@ -473,6 +566,14 @@ entirely.</p>
 <p><code>/loop</code> runs a task on a repeating interval within the
 current Claude Code session:</p>
 <pre><code>/loop &lt;interval&gt; &lt;task&gt;</code></pre>
+<p><strong>What this does.</strong> <code>/loop</code> re-runs the given
+task on a repeating interval for as long as the session stays open, with
+<code>&lt;interval&gt;</code> setting the wait between runs
+(<code>30m</code>, <code>1h</code>). Omit the interval and Claude paces
+itself based on the task instead of a fixed clock. Each run is a fresh
+pass over the task rather than a resumed one, so keep the task
+description self-contained. This is the tool used below to validate
+<code>briefing.py</code> before trusting it to launchd.</p>
 <p>Examples:</p>
 <ul>
 <li><code>/loop 30m fetch today's FRED releases and append to briefing.md</code>

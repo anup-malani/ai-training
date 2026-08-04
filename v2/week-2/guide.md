@@ -6,12 +6,52 @@ techniques: [C8-mcp-compose, C3-built-ins, C12-injection-defense, C1-setup, C2-c
 
 # Session 2.2: Search your inbox like a database
 
-About 60 minutes. Open a Claude Code session in `~/ai-training` and hand it this guide:
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
 
 ```
-Read the file at /Users/<you>/ai-training/week-2-guide.md (or wherever you saved it) and walk me through Session 2.2.
-I've completed Session 2.1 and the POLICY-personal-laptop.md acknowledgment is in place.
+Walk me through Session 2.2 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
 ```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture reminder: **public, synthetic, or personal data only.** Your own inbox counts as personal — that's the whole point of this session. Do not paste, summarize, or forward email content from a *work* account into this machine. If you have only one inbox and it's a work inbox, do this session on a synthetic test account or skip until you've set up a personal Gmail.
 
@@ -45,6 +85,9 @@ The unlock is not "Claude reads my email." It's "I write a query and get a *usef
 
 ## Step 1: Connect a Gmail MCP server
 
+**Already done?** Run `claude mcp list`. If a Gmail server already shows `connected`, skip
+to Step 2.
+
 Time: **~10 min for Composio/Rube (OAuth); ~30+ min for self-hosted (manual auth).**
 
 You need a Gmail MCP server connected to Claude Code. There are several; pick one. The two simplest paths for a personal laptop:
@@ -58,7 +101,10 @@ Pick one. Follow its install instructions to register the server with Claude Cod
 claude mcp add --scope user <server-name> <transport-spec>
 ```
 
-The exact `<transport-spec>` depends on the server you chose; copy it from that server's docs.
+**What this does.** `claude mcp add` registers a new MCP server with Claude Code, so its
+tools show up in every session from then on. `<server-name>` is whatever you want to call
+it; `<transport-spec>` is the connection string the server's docs give you, copy it as-is.
+The flag that matters is `--scope user`:
 
 **Use `--scope user`.** This is not optional. Without it, Claude Code registers the server at project scope, which means it only connects when you're inside that specific directory. The failure mode: you install successfully, close the terminal, open a new session from a different directory, and the server is gone. User scope writes to `~/.claude.json` and follows you everywhere.
 
@@ -75,6 +121,9 @@ Verify, in a fresh terminal:
 claude mcp list
 ```
 
+**What this does.** Lists every MCP server Claude Code knows about, at any scope, and
+whether each one is currently connected.
+
 Your Gmail server should appear with status `connected`. If it says `failed` or `not found`, re-read the install — usually the transport URL or the OAuth token. Don't move on until `connected`.
 
 *Claude: if the user is on Composio / Rube, the OAuth flow opens a browser tab once and is stable for weeks. If they self-hosted, walk them through the OAuth dance specific to that server and the launchd/systemd setup. Either way, end on a single `connected` line in `claude mcp list`.*
@@ -83,15 +132,11 @@ Your Gmail server should appear with status `connected`. If it says `failed` or 
 
 ## Step 2: Hand Claude this guide
 
-From inside `~/ai-training`, start `claude` and paste:
-
-```
-Read the file at /Users/<you>/ai-training/week-2-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I've connected a Gmail MCP server and `claude mcp list` shows it connected.
-I'm running this on my personal Gmail (not a work inbox).
-```
-
-Claude takes over from here.
+Tell the assistant you've connected the Gmail server, `claude mcp list` shows it
+connected, and you're running this on your personal Gmail, not a work inbox. It moves on
+to the Reference Sections from there. If you closed the terminal after Step 1, open a
+fresh session from `~/ai-training` and use the prompt from **How to run this session**
+above instead.
 
 ---
 

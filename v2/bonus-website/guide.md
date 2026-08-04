@@ -6,14 +6,54 @@ techniques: [C7-git-safety, C4-md-roundtrip, C6-sub-agents]
 
 # Bonus session: Publish a personal website
 
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through the bonus website session one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
 About 60 minutes. Optional — this session covers a workflow (GitHub Pages publishing) that isn't a recurring weekly cadence. Skip if you don't want a personal site or already have one you're happy with.
 
-Open a Claude Code session in `~/ai-training` and hand it this guide:
-
-```
-Read the file at /Users/<you>/ai-training/bonus-website-guide.md (or wherever you saved it) and walk me through the bonus website session.
-I've completed the curriculum's core sessions (2.1 through 2.10).
-```
+Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture: **public, synthetic, or personal data only.** A personal website is — by definition — public. The content is yours; the destination is the open web. Don't put anything on the site you wouldn't put on your own LinkedIn.
 
@@ -65,7 +105,9 @@ If at some point you want a custom domain, GitHub Pages supports that with one D
 
 ---
 
-## Step 1: Set up Git (5 minutes — skip if you already use Git)
+## Step 1: Set up Git (5 minutes)
+
+**Already done?** Run `git --version` and `gh auth status`. If git prints a version and `gh auth status` shows you logged in, this step is finished. Skip to Step 2.
 
 Verify Git is installed:
 
@@ -73,12 +115,18 @@ Verify Git is installed:
 git --version
 ```
 
+**What this does.** `git --version` prints the installed version, confirming Git is on your PATH.
+
 If not, `brew install git`. Then set your identity:
 
 ```
 git config --global user.name "Your Name"
 git config --global user.email "your-email@example.com"
 ```
+
+**What this does.** Git tracks your files as a series of snapshots called commits. `git config --global` sets the name and email attached to every commit you make on this machine, which is what lets GitHub credit them to your account once you push.
+
+**Worth knowing.** Because Git keeps every snapshot, committing before you let an AI edit a file gives you an undo button. If an edit goes wrong, `git restore .` throws away the uncommitted damage and restores every file to the last commit.
 
 The email should match the email on your GitHub account so commits get attributed to you on GitHub.
 
@@ -91,18 +139,21 @@ brew install gh
 gh auth login
 ```
 
+**What this does.** `brew install gh` installs GitHub's own command-line tool, which can create repositories, clone them, and open pull requests without leaving the terminal. `gh auth login` connects it to your GitHub account, the same account your commits will be attributed to. Everything `gh` does here, you could also click through on github.com, but running it from the terminal is what lets an AI assistant drive it too.
+
 Follow the prompts. Pick HTTPS, authenticate via web browser. When done, `gh auth status` shows you logged in.
 
 ---
 
 ## Step 2: Hand Claude this guide
 
-From inside `~/ai-training`, start `claude` and paste:
+Step 1 was yours. The rest runs through Claude. If you haven't handed it this guide yet, follow "How to run this session" at the top. From inside `~/ai-training`, start `claude`, give it this file, and add one line so it knows where you are:
 
 ```
-Read the file at /Users/<you>/ai-training/bonus-website-guide.md (or wherever you saved it) and walk me through the Reference Sections.
 Git is configured and gh CLI is authenticated. I'm taking Path <A or B>.
 ```
+
+This tells Claude which path you're on and that Git and GitHub auth are already done, so it can skip straight into the Reference Sections instead of rechecking Step 1.
 
 Claude takes over.
 
@@ -115,7 +166,7 @@ Claude takes over.
 1. *No real bookings of domain names today. If the user wants a custom domain (anything other than `<username>.github.io`), the right move is to ship the github.io URL first and add the custom domain in a follow-up. Don't combine the two.*
 2. *For Path B, dispatch the design and content sub-agents in parallel via the Task tool. The whole point of B is independent operation; don't run them sequentially.*
 
-*Design: this session uses Git as the safety net (Session 2.5's preview formalized today), pandoc round-trip (Session 2.3 generalized to HTML output), and sub-agents (Session 2.6 + 2.7 pattern applied to a different concern). It's the curriculum's hosting capstone.*
+*Design: this session uses Git as the safety net (Session 2.3's preview formalized today), pandoc round-trip (Session 2.3 generalized to HTML output), and sub-agents (Session 2.6 + 2.7 pattern applied to a different concern). It's the curriculum's hosting capstone.*
 
 ---
 
@@ -134,6 +185,8 @@ Claude takes over.
 
 ## Step A1 — Initialize the repo (5 minutes)
 
+**Already done?** Run `gh repo view <username>.github.io`, replacing `<username>` with yours. If it returns repo details instead of an error, this step is finished. Skip to Step A2.
+
 In `~/ai-training/`:
 
 ```
@@ -143,6 +196,8 @@ git init
 gh repo create <username>.github.io --public --source=. --remote=origin
 ```
 
+**What this does.** `mkdir -p` and `cd` set up and enter the working folder, same pattern as Session 2.1. `git init` turns this folder into the Git repository your identity from Step 1 will commit to. `gh repo create` uses the `gh` CLI you authenticated in Step 1 to create the matching GitHub repo and connects this folder to it as `origin`.
+
 The `<username>.github.io` repo name is magic — GitHub Pages auto-publishes the contents of this repo to that URL with no further config.
 
 Verify:
@@ -151,11 +206,15 @@ Verify:
 git remote -v
 ```
 
+**What this does.** `git remote -v` lists the repo's remotes, confirming `origin` points at the GitHub repo `gh repo create` just made.
+
 Should show `origin` pointing at `https://github.com/<username>/<username>.github.io`.
 
 ---
 
 ## Step A2 — Write the site (15 minutes)
+
+**Already done?** Run `ls website/index.md website/_template.html`. If both exist and you're happy with them, this step is finished. Skip to Step A3.
 
 A personal site is one page. Three things on it: who you are, what you do, where to find you. Resist the urge to add more on day one.
 
@@ -222,6 +281,8 @@ pandoc website/index.md -s --template=website/_template.html -o website/index.ht
 open website/index.html
 ```
 
+**What this does.** Same pandoc-plus-template pattern as Session 2.3, retargeted to HTML output. `open` launches the result in your default browser.
+
 The site opens in a browser as a local file. Read it together. Iterate `index.md` and re-run pandoc until the page is what the user wants.
 
 *Claude: the template is loadbearing but boring. The first version of any personal site should be ugly-fast rather than slow-pretty. Resist the temptation to write more CSS today.*
@@ -230,12 +291,16 @@ The site opens in a browser as a local file. Read it together. Iterate `index.md
 
 ## Step A3 — Publish (5 minutes)
 
+**Already done?** Open `https://<username>.github.io` in a browser, replacing `<username>` with yours. If your site is already live there, this step is finished. Skip to Step A4.
+
 Add a `.gitignore` so the markdown source stays out of the published site only if you want HTML-only published. For first launch, push everything:
 
 ```
 echo "*.swp" > website/.gitignore
 echo "*.bak" >> website/.gitignore
 ```
+
+**What this does.** Same `echo` redirect pattern as Session 2.1: `>` creates the file with one line, `>>` appends a second line without wiping the first.
 
 Commit and push:
 
@@ -247,19 +312,25 @@ git branch -M main
 git push -u origin main
 ```
 
+**What this does.** `git add` stages the files you want in the next snapshot. `git commit` saves that snapshot to your local repository, with the message describing what changed. `git branch -M main` names your default branch `main`, which is what GitHub expects. `git push` uploads your commits to the `origin` remote, the step that actually makes them show up on GitHub.
+
 GitHub Pages auto-publishes the repo's `main` branch root. Within 1–5 minutes, `https://<username>.github.io` serves the site.
 
 ```
 gh repo view --web
 ```
 
-opens the GitHub repo in a browser. The "Pages" section in repo settings shows the live URL once published. Click it; the live site loads.
+**What this does.** `gh repo view --web` opens the repo's GitHub page in your browser.
+
+The "Pages" section in repo settings shows the live URL once published. Click it; the live site loads.
 
 *Tell the user:* "That's a real, public, free personal website. The URL is yours. You can give it to people."
 
 ---
 
 ## Step A4 — Iteration loop (5 minutes)
+
+**Already done?** Run `ls .claude/commands/publish-site.md` from `~/ai-training`. If it already exists, this step is finished. Skip straight to using `/publish-site`.
 
 The publish loop from here on is three commands:
 
@@ -268,6 +339,8 @@ pandoc website/index.md -s --template=website/_template.html -o website/index.ht
 git -C website add . && git -C website commit -m "<what changed>"
 git -C website push
 ```
+
+**What this does.** Same pandoc-build-commit-push loop as Step A3, chained with `&&` and run with `-C website` so it works from any directory.
 
 Wait 1–2 minutes; the live site updates.
 
@@ -297,6 +370,8 @@ Now `/publish-site` from any Claude session in `~/ai-training/` re-publishes.
 
 ## Step B1 — Clone and branch (3 minutes)
 
+**Already done?** Run `ls ~/ai-training/website-existing` and `git -C ~/ai-training/website-existing branch --show-current`. If the folder exists and the current branch is already `staging`, this step is finished. Skip to Step B2.
+
 Clone the existing site's repo into `~/ai-training/`:
 
 ```
@@ -305,6 +380,8 @@ gh repo clone <user>/<existing-site-repo> website-existing
 cd website-existing
 git checkout -b staging
 ```
+
+**What this does.** `gh repo clone` downloads the existing repo the same way `gh repo create` set one up in Path A, cloning instead of creating. `git checkout -b staging` creates a new branch called `staging` and switches to it, so nothing you do next touches `main` until you decide to merge it.
 
 Verify the existing repo builds locally — open `index.html` in a browser, confirm it looks like the live site.
 
@@ -345,6 +422,8 @@ Agent B — content (model: sonnet)
 Wait for both to complete, then summarize what each did.
 ```
 
+Paste this whole block at once. It hands Claude both change descriptions plus the parallel-dispatch instruction in one shot, so it can launch both sub-agents immediately instead of waiting for a follow-up message.
+
 *Claude: actually dispatch both in parallel. The whole point of the split is independent operation. Sequential dispatch loses the speedup AND introduces accidental coupling.*
 
 Each agent commits its changes on the `staging` branch. Read the summaries. The split should be visible in the diffs:
@@ -352,6 +431,8 @@ Each agent commits its changes on the `staging` branch. Read the summaries. The 
 ```
 git -C website-existing diff main..staging --stat
 ```
+
+**What this does.** `git diff main..staging --stat` lists which files differ between the two branches without printing the full diff, so you can see whether design and content stayed in their own files.
 
 Design changes touch CSS / templates; content changes touch markdown. If the diff shows design files in the content commits or vice versa, the split broke — re-dispatch the offending agent with a tighter scope.
 
@@ -367,6 +448,8 @@ cd website-existing
 open _site/index.html  # or wherever build output lands
 ```
 
+**What this does.** `cd` enters the repo, the build command is whatever the existing site already uses to turn source into HTML, and `open` previews the result in your browser.
+
 Read the staged version. Both changes should be visible. If something looks wrong, tell Claude what — Claude either revises the relevant agent's work or drops the change.
 
 ---
@@ -381,6 +464,8 @@ git -C website-existing merge staging
 git -C website-existing push origin main
 ```
 
+**What this does.** `checkout main` switches back to the main branch, `merge staging` folds the staged commits into it, and `push` uploads the merged result to GitHub the same way Path A's push did.
+
 Site updates within minutes.
 
 If only one change is right:
@@ -391,12 +476,18 @@ git -C website-existing cherry-pick <commit-hash-of-the-good-change>
 git -C website-existing push origin main
 ```
 
+**What this does.** `cherry-pick` takes just one commit from `staging` and replays it onto `main`, so you keep the change that worked without pulling in the one that didn't.
+
 If neither is right, drop the staging branch entirely and start over:
 
 ```
 git -C website-existing checkout main
 git -C website-existing branch -D staging
 ```
+
+**What this does.** `checkout main` returns you to the main branch, and `branch -D staging` deletes the staging branch and its commits for good.
+
+**Worth knowing.** `-D` force-deletes the branch even though it has commits that were never merged into `main`. That's fine here, since neither change passed review, and `main` itself is never touched, so this only throws away the experiment, not the published site.
 
 The site is unchanged; nothing was published; the experiment cost you 15 minutes. That's the value of the staging discipline.
 

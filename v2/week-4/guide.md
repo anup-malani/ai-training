@@ -6,12 +6,52 @@ techniques: [C9-python-tools, C11-struct-data, C3-built-ins, C4-md-roundtrip, C1
 
 # Session 2.4: Make a plot from a spreadsheet — and revise it
 
-About 60 minutes. Open a Claude Code session in `~/ai-training` and hand it this guide:
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
 
 ```
-Read the file at /Users/<you>/ai-training/week-4-guide.md (or wherever you saved it) and walk me through Session 2.4.
-I've completed Sessions 2.1 through 2.3.
+Walk me through Session 2.4 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
 ```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture: **public, synthetic, or personal data only.** Today's data is FRED (Federal Reserve Economic Data) — public, downloadable, well-documented. If you'd rather use a different public dataset (Our World in Data, BLS, World Bank, a public survey), substitute freely; the workflow is the same.
 
@@ -50,11 +90,15 @@ The figure is the artifact. The script and the memory entries are what make the 
 
 ## Step 1: Set up matplotlib (3 minutes)
 
+**Already done?** Run `python3 -c "import pandas, matplotlib; print('ok')"`. If it prints `ok`, skip to Step 2.
+
 If matplotlib and pandas aren't installed:
 
 ```
 pip3 install --user pandas matplotlib
 ```
+
+**What this does.** `pip3` installs Python packages, bundles of code someone else wrote that your script can `import` instead of you writing it from scratch. `pandas` reads and manipulates tables; `matplotlib` draws figures from them. The `--user` flag installs into your own home directory rather than the system Python macOS ships with, so you never need `sudo` and can't break a tool the operating system depends on. Re-running this command is safe; it just confirms the packages are already there.
 
 Verify:
 
@@ -62,18 +106,15 @@ Verify:
 python3 -c "import pandas, matplotlib; print(pandas.__version__, matplotlib.__version__)"
 ```
 
-If `pip3 install --user` puts binaries somewhere not on PATH, that's fine for libraries — `python3 -c "import pandas"` is the only check that matters.
+**What this does.** `python3 -c` runs the string that follows as a one-line Python script, without saving anything to a file, which is handy for a quick check like this one. `import pandas, matplotlib` fails loudly if either package is missing. `print(...)` reports which versions you have, useful later if a script behaves differently on someone else's machine.
+
+**Worth knowing.** If `pip3 install --user` puts binaries somewhere not on PATH, that's fine for libraries. `python3 -c "import pandas"` is the only check that matters here.
 
 ---
 
 ## Step 2: Hand Claude this guide
 
-From inside `~/ai-training`, start `claude` and paste:
-
-```
-Read the file at /Users/<you>/ai-training/week-4-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-matplotlib and pandas are installed.
-```
+Use the prompt from the top of this guide to start (or resume) the session. Tell Claude that matplotlib and pandas are already installed, so it can skip straight to the Reference Sections.
 
 Claude takes over.
 
@@ -101,6 +142,8 @@ Claude takes over.
 
 ## Step A — Pull the data (5 minutes)
 
+**Already done?** Run `ls exhibits/unemployment-rate/data/raw.csv`. If it exists, skip to Step B.
+
 The default dataset: U.S. unemployment rate, last 10 years, monthly, from FRED. Series ID `UNRATE`. Public, no auth, downloadable as CSV directly.
 
 In Claude:
@@ -126,6 +169,8 @@ to exhibits/unemployment-rate/data/manifest.txt.
 ---
 
 ## Step B — Write `make_plot.py` (10 minutes)
+
+**Already done?** Run `ls exhibits/unemployment-rate/figure-v1.png`. If it exists, skip to Step C.
 
 Build the script with the user, in `exhibits/unemployment-rate/make_plot.py`:
 
@@ -162,11 +207,15 @@ python3 exhibits/unemployment-rate/make_plot.py
 open exhibits/unemployment-rate/figure-v1.png
 ```
 
+**What this does.** `python3` runs the script end to end and writes `figure-v1.png`; `open` launches it in Preview so you can see the result.
+
 *Read the figure together. It's serviceable but plain. Common things to notice: aspect ratio is wrong for slides, no recession context, default fonts and colors. Make a list of what to fix.*
 
 ---
 
 ## Step C — Iterate to v2 (recession bars) (10 minutes)
+
+**Already done?** Run `ls exhibits/unemployment-rate/figure-v2.png`. If it exists, skip to Step D.
 
 NBER maintains the official U.S. recession dating. Public dates list at https://www.nber.org/research/business-cycle-dating. For the last 10 years, the relevant recession is February 2020 → April 2020 (COVID).
 
@@ -202,6 +251,8 @@ Re-run, open figure-v2.png. The grey band is the recession.
 ---
 
 ## Step D — Iterate to v3 (style) (15 minutes)
+
+**Already done?** Run `ls exhibits/unemployment-rate/figure-v3.png`. If it exists, skip to Step E.
 
 Now the user picks their style. This is the part that matters for the rest of the curriculum: whatever the user decides today is what every future figure starts from.
 
@@ -243,6 +294,8 @@ Run, open. The figure should now look like a figure the user would put their nam
 ---
 
 ## Step E — Write preferences to MEMORY.md (5 minutes)
+
+**Already done?** Open `~/ai-training/MEMORY.md` and look for a `## Figure preferences` section with choices already filled in. If it's there, skip to Wrapping up.
 
 This is the durable part. Open `~/ai-training/MEMORY.md` and add — Claude writes, user reviews:
 

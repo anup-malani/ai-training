@@ -19,6 +19,61 @@ office</title>
 <h1
 id="session-2.1-get-claude-on-your-laptop-plan-for-the-office">Session
 2.1: Get Claude on your laptop, plan for the office</h1>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.1 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<blockquote>
+<p><strong>If you don’t have an assistant on this machine yet.</strong>
+This session installs one. Do Step 1 and Step 2 below by hand, then come
+back and hand this file to what you just installed. If you already have
+Claude or Codex available anywhere else, on a work laptop or the web
+app, hand it this file now and let it drive the installs too.</p>
+</blockquote>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
 <p>Welcome. This is a 10-week curriculum to get you working with Claude
 Code at a level where “synthesize this, draft that, automate the other”
 stops being a multi-day chore and becomes a one-session task. You’re not
@@ -31,6 +86,8 @@ you have admin privileges and can install software freely. Step 0 covers
 what should and shouldn’t land here.</p>
 <hr />
 <h2 id="before-you-start">Before you start</h2>
+<p><strong>Already done?</strong> If you already have a GitHub account,
+skip the numbered steps below.</p>
 <p>Create a GitHub account if you don’t have one. We’ll lean on it
 starting Session 2.6 (when you build a corpus pipeline) and again in the
 bonus website-build session.</p>
@@ -43,7 +100,7 @@ have to be clever.</li>
 <li>Verify the email (GitHub sends a code).</li>
 </ol>
 <p>Two minutes. You won’t need it today, but having it ready means
-Session 2.6 doesn’t blocker on account-creation friction.</p>
+Session 2.6 doesn’t stall on account-creation friction.</p>
 <hr />
 <h2 id="practice-task">Practice task</h2>
 <p>By the end of this session you will have:</p>
@@ -106,6 +163,8 @@ to wherever your work material is authorized to live.</p>
 <hr />
 <h2 id="step-1-install-wispr-flow-2-minutes">Step 1: Install Wispr Flow
 (2 minutes)</h2>
+<p><strong>Already done?</strong> Open Spotlight and type Wispr. If it
+launches, skip to Step 2.</p>
 <p>Voice input. Faster than typing, especially when you’re describing
 what you want while your hands are on the keyboard.</p>
 <ol type="1">
@@ -116,29 +175,49 @@ Store”).</li>
 <li>Default hotkey: hold <strong>Fn</strong>. Hold, talk, release — your
 words appear at the cursor.</li>
 </ol>
-<p>Skip if already installed.</p>
 <hr />
 <h2 id="step-2-install-claude-code-cli-2-minutes">Step 2: Install Claude
 Code CLI (2 minutes)</h2>
+<p><strong>Already done?</strong> Run <code>claude --version</code>. If
+it prints a version number, this step is finished. Skip to Step 2.5.</p>
 <p>In your terminal:</p>
 <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p><strong>What this does.</strong> <code>curl</code> downloads the
+installer script from Anthropic. The <code>|</code> pipe hands that
+script straight to <code>bash</code>, which runs it without ever saving
+it to disk. The script puts the <code>claude</code> binary in
+<code>~/.local/bin</code> and adds that folder to your PATH, the list of
+places your shell looks when you type a command.</p>
+<p><strong>Worth knowing.</strong> Piping a script into bash runs
+whatever that URL serves. Do it only for vendors you trust.</p>
 <p>Close and reopen the terminal, then:</p>
 <pre><code>claude</code></pre>
+<p><strong>What this does.</strong> Your open terminal read its PATH
+when it started, so it doesn’t know about <code>claude</code> yet. A
+fresh terminal picks up the new PATH, and <code>claude</code> starts an
+interactive session.</p>
 <p>It’ll open a browser to authenticate. Sign in with your personal
 Claude account (Pro or Max — both work; Max is worth it once you’re
 using this daily). Quick smoke test inside the session:</p>
 <pre><code>What files are in my home directory? Just a quick summary.</code></pre>
+<p>That one is a prompt, not a shell command. You’re checking that
+Claude can actually see your filesystem, which is the whole reason this
+curriculum uses the CLI.</p>
 <p><code>/exit</code> when done.</p>
-<p>Skip if <code>claude --version</code> already returns a version.</p>
 <hr />
 <h2 id="step-2.5-set-up-your-working-directory">Step 2.5: Set up your
 working directory</h2>
+<p><strong>Already done?</strong> Run <code>ls ~/ai-training</code>. If
+it exists, skip to Step 3.</p>
 <p>Make a single home for your Claude Code work <em>now</em>, before you
 hand Claude this guide. Doing this up front means every future session
 opens in the right folder, and the <code>CLAUDE.md</code> you’ll write
 later gets picked up automatically.</p>
 <pre><code>mkdir -p ~/ai-training
 cd ~/ai-training</code></pre>
+<p><strong>What this does.</strong> <code>mkdir -p</code> creates the
+folder and doesn’t complain if it already exists. <code>cd</code> moves
+your shell into it, so everything you run next happens there.</p>
 <p>The directory name is up to you — <code>ai-training</code> matches
 the rest of this curriculum, but if you prefer something else
 (<code>claude-master</code>, <code>briefings</code>, anything), use it.
@@ -150,16 +229,22 @@ Name it whatever you want — <code>goclaude</code>,
 <code>briefings</code>, <code>work</code>, anything you’ll remember:</p>
 <pre><code>echo &quot;alias goclaude=&#39;cd ~/ai-training &amp;&amp; claude&#39;&quot; &gt;&gt; ~/.zshrc
 source ~/.zshrc</code></pre>
+<p><strong>What this does.</strong> <code>~/.zshrc</code> is your
+shell’s startup file. It runs every time you open a new terminal, which
+is why it’s the right place for aliases and PATH changes.
+<code>echo "..." &gt;&gt; ~/.zshrc</code> appends that one line to the
+end of the file without touching what’s already there.
+<code>source ~/.zshrc</code> re-reads the file into your current
+terminal, so the alias works now instead of waiting for the next
+window.</p>
 <p>Now <code>goclaude</code> from any new terminal jumps you into the
 working directory and starts Claude in one step.</p>
 <hr />
 <h2 id="step-3-hand-claude-this-guide">Step 3: Hand Claude this
 guide</h2>
 <p>The rest of this session runs through Claude. From inside
-<code>~/ai-training</code>, start <code>claude</code> and paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-1-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I&#39;ve read POLICY-personal-laptop.md and acknowledge the public/synthetic/personal-only rule.
-I&#39;ve installed Wispr Flow and Claude Code CLI, and I&#39;m running this from my working directory.</code></pre>
+<code>~/ai-training</code>, start <code>claude</code> and follow “How to
+run this session” at the top of this guide if you haven’t already.</p>
 <p>Claude takes over from here.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
@@ -212,7 +297,15 @@ splits are dead-simple. Ghostty (newer, GPU-accelerated, ghostty.org) is
 a fine alternative for users who already prefer it.</p>
 <p><em>If the user is on Terminal.app and wants to upgrade,</em> walk
 them through iTerm2:</p>
+<p><strong>Already done?</strong> Open Spotlight and type iTerm. If it
+launches, skip the install and go straight to setting it as default.</p>
 <pre><code>brew install --cask iterm2</code></pre>
+<p><strong>What this does.</strong> Homebrew is the package manager for
+macOS. It installs command-line tools and casks (full apps like iTerm2)
+into a spot the system doesn’t manage, so you’re not fighting macOS
+permissions. <code>brew install --cask iterm2</code> downloads and
+installs the iTerm2 app the same way the App Store installed Wispr Flow
+in Step 1.</p>
 <p>(If Homebrew isn’t installed:
 <code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code>
 first.)</p>
@@ -261,6 +354,10 @@ real workflows.</p>
 <p><em>The working directory was already created in Step 2.5. Now write
 the CLAUDE.md inside it — that’s the file Claude reads automatically
 every time the user starts a session in this folder.</em></p>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/CLAUDE.md</code>. If it already exists, read it
+back to the user and ask if they want to revise it instead of starting
+over.</p>
 <p>Create <code>CLAUDE.md</code> at <code>~/ai-training/CLAUDE.md</code>
 with this content (Claude: write this file for the user, then have them
 review and adjust):</p>

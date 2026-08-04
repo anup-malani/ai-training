@@ -19,10 +19,56 @@ breakages)</title>
 <h1
 id="session-2.5-make-claude-remember-across-sessions-and-across-breakages">Session
 2.5: Make Claude remember (across sessions and across breakages)</h1>
-<p>About 60 minutes. Open a Claude Code session in
-<code>~/ai-training</code> and hand it this guide:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-5-guide.md (or wherever you saved it) and walk me through Session 2.5.
-I&#39;ve completed Sessions 2.1 through 2.4.</code></pre>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.5 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>About 60 minutes. Run this from <code>~/ai-training</code>, the
+working directory you made in Session 2.1.</p>
 <p>Posture: <strong>public, synthetic, or personal data only.</strong>
 Memory infrastructure today is about the structure of the working
 directory itself — what gets remembered, where, and how. Nothing
@@ -107,14 +153,6 @@ session required). The pattern across all three: when something breaks,
 <em>write down what you did to fix it</em> before the memory of the fix
 evaporates.</p>
 <hr />
-<h2 id="step-1-hand-claude-this-guide">Step 1: Hand Claude this
-guide</h2>
-<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
-paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-5-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I&#39;ve completed Sessions 2.1 through 2.4.</code></pre>
-<p>Claude takes over.</p>
-<hr />
 <h1 id="reference-sections">Reference Sections</h1>
 <p><em>Claude: walk the user through the memory system build, then the
 deliberate-breakage exercise. Peer-tone. Two rules:</em></p>
@@ -146,6 +184,10 @@ preferences.*</li>
 <hr />
 <h2 id="step-a-expand-claude.md-10-minutes">Step A — Expand CLAUDE.md
 (10 minutes)</h2>
+<p><strong>Already done?</strong> Open
+<code>~/ai-training/CLAUDE.md</code>. If Background, Goals, Tools, and
+Working style are already filled in rather than the Session 2.1
+skeleton, skip to Step B.</p>
 <p>The CLAUDE.md from Session 2.1 was a skeleton. Today it gets real.
 Keep the existing structure; add what’s missing.</p>
 <p>Open <code>~/ai-training/CLAUDE.md</code>. The full version should
@@ -202,6 +244,10 @@ Claude to behave differently.”</p>
 <hr />
 <h2 id="step-b-write-a-real-memory.md-file-15-minutes">Step B — Write a
 real MEMORY.md file (15 minutes)</h2>
+<p><strong>Already done?</strong> Open
+<code>~/ai-training/MEMORY.md</code>. If it already has sections for
+Memo conventions, Inbox triage, and Connected MCP servers beyond the
+Session 2.4 figure preferences, skip to Step C.</p>
 <p><code>~/ai-training/MEMORY.md</code> already has the figure
 preferences section from 2.4. Now expand it.</p>
 <p>The right structure for your MEMORY.md file:</p>
@@ -244,6 +290,9 @@ grows, the index keeps it scannable.</p>
 <hr />
 <h2 id="step-c-start-session-log.md-5-minutes">Step C — Start
 session-log.md (5 minutes)</h2>
+<p><strong>Already done?</strong> Run <code>ls ~/ai-training</code>. If
+<code>session-log.md</code> is already there with entries through
+Session 2.4, skip to Step D.</p>
 <p><code>session-log.md</code> is chronological. One entry per
 substantive session, written at the end. Each entry is short — 5–10
 lines. Always include the Claude Code session ID so you can re-enter the
@@ -289,10 +338,16 @@ entry referencing the old one.</p>
 <hr />
 <h2 id="step-d-build-the-refresh-slash-command-10-minutes">Step D —
 Build the <code>/refresh</code> slash command (10 minutes)</h2>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/.claude/commands</code>. If
+<code>refresh.md</code> is already there, skip to Step E.</p>
 <p>A slash command is just a markdown file in
 <code>.claude/commands/</code> that Claude reads when you type the slash
 name.</p>
 <pre><code>mkdir -p ~/ai-training/.claude/commands</code></pre>
+<p><strong>What this does.</strong> Creates the
+<code>.claude/commands</code> folder Claude Code checks for slash
+commands, the same <code>mkdir -p</code> pattern as Session 2.1.</p>
 <p>Create <code>~/ai-training/.claude/commands/refresh.md</code>:</p>
 <pre><code>Read MEMORY.md in the current working directory and load everything in it into this session.
 Then read the last 5 entries of session-log.md and known-issues.md.
@@ -300,13 +355,11 @@ Then read the last 5 entries of session-log.md and known-issues.md.
 After reading, give me a 3-line summary: (a) what kind of project this is,
 (b) what&#39;s in flight right now, (c) any open issues to watch for. Then
 ask what we&#39;re working on today.</code></pre>
-<p><strong>Why this pattern (not a CLAUDE.md reference):</strong>
-CLAUDE.md auto-loads on every session start. Your MEMORY.md file does
-not — and that’s intentional. MEMORY.md file grows over time; you don’t
-want it pulled into context on every session regardless of what you’re
-doing. Instead, <code>/refresh</code> loads your MEMORY.md file on
-demand. Type it when you start a session and want full context. Skip it
-for a quick one-off task.</p>
+<p><strong>Worth knowing.</strong> CLAUDE.md auto-loads into every
+session, so anything that grows over time, like MEMORY.md, has to load
+on demand instead or it would bloat every session regardless of what
+you’re doing. That’s what <code>/refresh</code> is for: type it when you
+want full context, skip it for a quick one-off task.</p>
 <p>For global scope (available in any project, not just
 <code>~/ai-training</code>), create the file at
 <code>~/.claude/commands/refresh.md</code> instead.</p>
@@ -314,6 +367,9 @@ for a quick one-off task.</p>
 <code>~/ai-training/</code>, typing <code>/refresh</code> runs that
 prompt. Test it:</p>
 <pre><code>/refresh</code></pre>
+<p><strong>What this does.</strong> Runs the saved prompt in
+<code>refresh.md</code>, pulling MEMORY.md and the recent session-log
+into this session on demand.</p>
 <p><em>Claude: confirm the command resolves and you read the MEMORY.md
 file and session-log.md. The 3-line summary should reflect what’s
 actually in those files, not generic platitudes.</em></p>
@@ -335,7 +391,8 @@ session.</li>
 values and notice when the next plot looks weird.</li>
 </ul>
 <p>Pick one. Make the change.</p>
-<p>Now diagnose and fix. With Claude:</p>
+<p>Now diagnose and fix, so the decision record below describes
+something real instead of a guess. With Claude:</p>
 <pre><code>Something feels off — I notice [symptom]. Walk me through diagnosis.
 Check known-issues.md first; if there&#39;s a documented match, apply
 the workaround. If not, isolate the cause.</code></pre>
@@ -345,6 +402,8 @@ fix.</em></p>
 <p>Once it’s fixed, write the decision record. Create
 <code>~/ai-training/decisions/</code>:</p>
 <pre><code>mkdir -p ~/ai-training/decisions</code></pre>
+<p><strong>What this does.</strong> Creates the <code>decisions/</code>
+folder, the same <code>mkdir -p</code> pattern as Session 2.1.</p>
 <p>Then <code>decisions/2026-05-06-mcp-server-recovery.md</code> (or
 whatever today’s date and the appropriate slug):</p>
 <pre><code>---

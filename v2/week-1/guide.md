@@ -6,6 +6,56 @@ techniques: [C1-setup, C2-context, C3-built-ins]
 
 # Session 2.1: Get Claude on your laptop, plan for the office
 
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through Session 2.1 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+> **If you don't have an assistant on this machine yet.** This session installs one. Do
+> Step 1 and Step 2 below by hand, then come back and hand this file to what you just
+> installed. If you already have Claude or Codex available anywhere else, on a work laptop
+> or the web app, hand it this file now and let it drive the installs too.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
 Welcome. This is a 10-week curriculum to get you working with Claude Code at a level where "synthesize this, draft that, automate the other" stops being a multi-day chore and becomes a one-session task. You're not learning to code — you're learning a workflow.
 
 This session takes about 45 minutes. Setup is the first 20; the rest is posture, organization, and a short conversation so the next nine sessions can be tailored to what you actually need.
@@ -16,6 +66,8 @@ You're running this on your own personal laptop — the machine where you have a
 
 ## Before you start
 
+**Already done?** If you already have a GitHub account, skip the numbered steps below.
+
 Create a GitHub account if you don't have one. We'll lean on it starting Session 2.6 (when you build a corpus pipeline) and again in the bonus website-build session.
 
 1. Go to <https://github.com/signup>.
@@ -23,7 +75,7 @@ Create a GitHub account if you don't have one. We'll lean on it starting Session
 3. Pick a username — your real name or initials is fine; it doesn't have to be clever.
 4. Verify the email (GitHub sends a code).
 
-Two minutes. You won't need it today, but having it ready means Session 2.6 doesn't blocker on account-creation friction.
+Two minutes. You won't need it today, but having it ready means Session 2.6 doesn't stall on account-creation friction.
 
 ---
 
@@ -67,6 +119,8 @@ When you've read it, come back.
 
 ## Step 1: Install Wispr Flow (2 minutes)
 
+**Already done?** Open Spotlight and type Wispr. If it launches, skip to Step 2.
+
 Voice input. Faster than typing, especially when you're describing what you want while your hands are on the keyboard.
 
 1. Open the **App Store** on your Mac (Cmd+Space → "App Store").
@@ -74,11 +128,11 @@ Voice input. Faster than typing, especially when you're describing what you want
 3. Open it; grant Accessibility permissions when prompted.
 4. Default hotkey: hold **Fn**. Hold, talk, release — your words appear at the cursor.
 
-Skip if already installed.
-
 ---
 
 ## Step 2: Install Claude Code CLI (2 minutes)
+
+**Already done?** Run `claude --version`. If it prints a version number, this step is finished. Skip to Step 2.5.
 
 In your terminal:
 
@@ -86,11 +140,17 @@ In your terminal:
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
+**What this does.** `curl` downloads the installer script from Anthropic. The `|` pipe hands that script straight to `bash`, which runs it without ever saving it to disk. The script puts the `claude` binary in `~/.local/bin` and adds that folder to your PATH, the list of places your shell looks when you type a command.
+
+**Worth knowing.** Piping a script into bash runs whatever that URL serves. Do it only for vendors you trust.
+
 Close and reopen the terminal, then:
 
 ```
 claude
 ```
+
+**What this does.** Your open terminal read its PATH when it started, so it doesn't know about `claude` yet. A fresh terminal picks up the new PATH, and `claude` starts an interactive session.
 
 It'll open a browser to authenticate. Sign in with your personal Claude account (Pro or Max — both work; Max is worth it once you're using this daily). Quick smoke test inside the session:
 
@@ -98,13 +158,15 @@ It'll open a browser to authenticate. Sign in with your personal Claude account 
 What files are in my home directory? Just a quick summary.
 ```
 
-`/exit` when done.
+That one is a prompt, not a shell command. You're checking that Claude can actually see your filesystem, which is the whole reason this curriculum uses the CLI.
 
-Skip if `claude --version` already returns a version.
+`/exit` when done.
 
 ---
 
 ## Step 2.5: Set up your working directory
+
+**Already done?** Run `ls ~/ai-training`. If it exists, skip to Step 3.
 
 Make a single home for your Claude Code work *now*, before you hand Claude this guide. Doing this up front means every future session opens in the right folder, and the `CLAUDE.md` you'll write later gets picked up automatically.
 
@@ -112,6 +174,8 @@ Make a single home for your Claude Code work *now*, before you hand Claude this 
 mkdir -p ~/ai-training
 cd ~/ai-training
 ```
+
+**What this does.** `mkdir -p` creates the folder and doesn't complain if it already exists. `cd` moves your shell into it, so everything you run next happens there.
 
 The directory name is up to you — `ai-training` matches the rest of this curriculum, but if you prefer something else (`claude-master`, `briefings`, anything), use it. Whatever you pick, be consistent: `cd` into it before every `claude` session.
 
@@ -122,19 +186,15 @@ echo "alias goclaude='cd ~/ai-training && claude'" >> ~/.zshrc
 source ~/.zshrc
 ```
 
+**What this does.** `~/.zshrc` is your shell's startup file. It runs every time you open a new terminal, which is why it's the right place for aliases and PATH changes. `echo "..." >> ~/.zshrc` appends that one line to the end of the file without touching what's already there. `source ~/.zshrc` re-reads the file into your current terminal, so the alias works now instead of waiting for the next window.
+
 Now `goclaude` from any new terminal jumps you into the working directory and starts Claude in one step.
 
 ---
 
 ## Step 3: Hand Claude this guide
 
-The rest of this session runs through Claude. From inside `~/ai-training`, start `claude` and paste:
-
-```
-Read the file at /Users/<you>/ai-training/week-1-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I've read POLICY-personal-laptop.md and acknowledge the public/synthetic/personal-only rule.
-I've installed Wispr Flow and Claude Code CLI, and I'm running this from my working directory.
-```
+The rest of this session runs through Claude. From inside `~/ai-training`, start `claude` and follow "How to run this session" at the top of this guide if you haven't already.
 
 Claude takes over from here.
 
@@ -171,9 +231,13 @@ The terminal you use is your call. The one feature this curriculum relies on is 
 
 *If the user is on Terminal.app and wants to upgrade,* walk them through iTerm2:
 
+**Already done?** Open Spotlight and type iTerm. If it launches, skip the install and go straight to setting it as default.
+
 ```
 brew install --cask iterm2
 ```
+
+**What this does.** Homebrew is the package manager for macOS. It installs command-line tools and casks (full apps like iTerm2) into a spot the system doesn't manage, so you're not fighting macOS permissions. `brew install --cask iterm2` downloads and installs the iTerm2 app the same way the App Store installed Wispr Flow in Step 1.
 
 (If Homebrew isn't installed: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` first.)
 
@@ -216,6 +280,8 @@ one-line headline, the source URL, and a single sentence on why it matters.
 ## Write CLAUDE.md
 
 *The working directory was already created in Step 2.5. Now write the CLAUDE.md inside it — that's the file Claude reads automatically every time the user starts a session in this folder.*
+
+**Already done?** Run `ls ~/ai-training/CLAUDE.md`. If it already exists, read it back to the user and ask if they want to revise it instead of starting over.
 
 Create `CLAUDE.md` at `~/ai-training/CLAUDE.md` with this content (Claude: write this file for the user, then have them review and adjust):
 

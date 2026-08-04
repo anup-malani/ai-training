@@ -19,10 +19,56 @@ revisions</title>
 <h1
 id="session-2.3-draft-a-memo-with-multiple-outline-draft-revisions">Session
 2.3: Draft a memo with multiple outline + draft revisions</h1>
-<p>About 60 minutes. Open a Claude Code session in
-<code>~/ai-training</code> and hand it this guide:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-3-guide.md (or wherever you saved it) and walk me through Session 2.3.
-I&#39;ve completed Sessions 2.1 and 2.2.</code></pre>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 2.3 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A capable professional on macOS who has
+not lived in a terminal day to day. Write peer to peer. Do not explain
+the learner’s own field back to them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>About 60 minutes. Run this from <code>~/ai-training</code>, the
+working directory you made in Session 2.1.</p>
 <p>Posture: <strong>public, synthetic, or personal data only.</strong>
 Today’s source is a public document — a working paper, a Federal
 Register notice, a published report. The output is a hypothetical
@@ -101,17 +147,21 @@ exercise.</p>
 ~/ai-training/memos/&lt;slug&gt;/source.md, with a header line including the
 title, author/source, date, and the URL. &lt;slug&gt; is a short kebab-case name
 based on the topic — e.g. fomc-march-2026, nber-w34211, eu-ai-act-review.</code></pre>
-<p><code>&lt;slug&gt;</code> matters. Every memo lives at
-<code>memos/&lt;slug&gt;/</code>; the slug is how you’ll find it three
-months from now.</p>
+<p>This is a prompt, not a shell command. Claude fetches the page and
+writes the file for you, and the header line is what lets you trace the
+memo back to its source later. <code>&lt;slug&gt;</code> matters. Every
+memo lives at <code>memos/&lt;slug&gt;/</code>; the slug is how you’ll
+find it three months from now.</p>
 <hr />
 <h2 id="step-2-hand-claude-this-guide">Step 2: Hand Claude this
 guide</h2>
-<p>From inside <code>~/ai-training</code>, start <code>claude</code> and
-paste:</p>
-<pre><code>Read the file at /Users/&lt;you&gt;/ai-training/week-3-guide.md (or wherever you saved it) and walk me through the Reference Sections.
-I&#39;ve fetched a public source to memos/&lt;slug&gt;/source.md.</code></pre>
-<p>Claude takes over.</p>
+<p>Step 1 was yours. The rest runs through Claude. If you haven’t handed
+it this guide yet, follow “How to run this session” at the top. From
+inside <code>~/ai-training</code>, start <code>claude</code>, give it
+this file, and add one line so it knows where you are:</p>
+<pre><code>I&#39;ve fetched a public source to memos/&lt;slug&gt;/source.md.</code></pre>
+<p>Claude takes over from here, running the spec-to-docx pipeline below
+one step at a time.</p>
 <hr />
 <h1 id="reference-sections">Reference Sections</h1>
 <p><em>Claude: walk the user through the spec → outlines → drafts →
@@ -235,12 +285,25 @@ hand — final passes are short and specific.</em></p>
 <hr />
 <h2 id="step-e-convert-to-.docx-5-minutes">Step E — Convert to .docx (5
 minutes)</h2>
-<p>If pandoc isn’t installed yet, install (this is the second session
-for some users — first for others):</p>
+<p><strong>Already done?</strong> Run <code>pandoc --version</code>. If
+it prints a version, pandoc is already installed. Skip straight to the
+conversion below.</p>
+<p>Install pandoc:</p>
 <pre><code>brew install pandoc</code></pre>
+<p><strong>What this does.</strong> <code>pandoc</code> converts
+documents between formats, markdown in, <code>.docx</code> out, without
+losing headings, lists, or structure. <code>brew install</code> puts it
+on your PATH the same way it installed everything else back in Session
+2.1. You do this once; every future memo reuses the same install.</p>
 <p>Then in <code>~/ai-training/memos/&lt;slug&gt;/</code>:</p>
 <pre><code>pandoc drafts/05-final.md -o memo.docx
 open memo.docx</code></pre>
+<p><strong>What this does.</strong> <code>pandoc</code> reads the
+markdown file and writes a new <code>.docx</code> file with the same
+content, translating each markdown construct into its Word equivalent.
+<code>-o memo.docx</code> names the output file; the markdown source is
+untouched. <code>open</code> then launches that file in whatever app
+macOS has set for <code>.docx</code>, normally Word or Pages.</p>
 <p>The <code>.docx</code> opens in Word (or Pages). It’s a real Word
 document — headings as headings, lists as lists, structure preserved.
 The text the user saw as plain markdown is now a leadership-ready
@@ -251,8 +314,17 @@ doc:</p>
 <pre><code>pandoc drafts/05-final.md \
   --reference-doc=~/ai-training/templates/memo-template.docx \
   -o memo.docx</code></pre>
-<p><em>Claude: if the user doesn’t have the template yet, build it
-together: open Word, set Times New Roman 12pt body, 1” margins, save as
+<p><strong>What this does.</strong> Same conversion, but
+<code>--reference-doc</code> points pandoc at a <code>.docx</code> whose
+paragraph and heading styles it copies into the output, instead of
+pandoc’s plain defaults. Build the reference file once; every future run
+with this flag inherits the same look.</p>
+<p><strong>Already done?</strong> Run
+<code>ls ~/ai-training/templates/memo-template.docx</code>. If that
+lists the file, skip building it and go straight to using the command
+above.</p>
+<p><em>Claude: build the template together: open Word, set Times New
+Roman 12pt body, 1” margins, save as
 <code>~/ai-training/templates/memo-template.docx</code>. Five minutes
 once. From here every memo automatically gets that look.</em></p>
 <p><strong>Iterate in markdown, not in Word.</strong> The docx is the
@@ -298,7 +370,8 @@ Standardize the layout; later sessions will run scripts across it.</li>
 <li><strong>Git as safety net</strong> (preview, no setup today). When
 you start trusting versioned drafts more than mid-file edits, the next
 move is <code>git init</code> inside <code>~/ai-training/</code> so even
-bad revisions can be undone. Session 2.5 sets this up properly.</li>
+bad revisions can be undone. The bonus website session covers Git
+properly, including the commit-before-you-let-an-AI-edit habit.</li>
 </ul>
 <hr />
 <h2 id="wrapping-up-session-2.3">Wrapping up Session 2.3</h2>

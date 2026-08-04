@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Session 1.4</title>
+<title>Session 1.4: Sub-Agents, Model Selection, and Git as Safety
+Net</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
   h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
@@ -18,8 +19,57 @@
 <h1
 id="session-1.4-sub-agents-model-selection-and-git-as-safety-net">Session
 1.4: Sub-Agents, Model Selection, and Git as Safety Net</h1>
-<p>About 60 minutes. Open a Claude Code session in
-<code>~/cms-ai-training</code> and hand it this guide.</p>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 1.4 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A senior HHS or CMS policy professional
+on a personal macOS laptop who has not lived in a terminal day to day.
+Write peer to peer. Do not explain the learner’s own field back to
+them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>About 60 minutes. Run this from <code>~/cms-ai-training</code>, the
+working directory you set up in Session 1.1.</p>
 <p>Posture: <strong>public and synthetic data only.</strong> The “pilot
 intake notes” used in Assignment 2 are explicitly synthetic — Claude
 generates them today. Do not substitute real cohort or program data,
@@ -120,10 +170,22 @@ habit below is also an AI safety net.</p>
 <hr />
 <h3 id="step-1-initialize-git-on-the-training-directory-5-minutes">Step
 1: Initialize Git on the training directory (5 minutes)</h3>
+<p><strong>Already done?</strong> Run <code>git status</code> inside
+<code>~/cms-ai-training</code>. If it shows a branch and file status
+instead of “not a git repository,” this step is done. Skip to Step
+2.</p>
 <pre><code>cd ~/cms-ai-training
 git init
 git add -A
 git commit -m &quot;Initial commit — Sessions 1-3 work&quot;</code></pre>
+<p><strong>What this does.</strong> <code>git init</code> creates a
+repository: a hidden <code>.git</code> folder in
+<code>~/cms-ai-training</code> that from now on tracks every version of
+every file in it. <code>git add -A</code> stages all current files for
+the next snapshot. <code>git commit -m "..."</code> takes that snapshot,
+a saved state called a commit. That’s the whole safety net: commit
+before you let Claude touch anything, and you always have a version to
+come back to.</p>
 <p><code>git config --global user.name "the user &lt;Last&gt;"</code>
 and <code>git config --global user.email &lt;personal email&gt;</code>
 if not yet set.</p>
@@ -134,15 +196,29 @@ agent-run.log
 __pycache__/
 .DS_Store</code></pre>
 <pre><code>git add .gitignore &amp;&amp; git commit -m &quot;Add gitignore&quot;</code></pre>
+<p><strong>What this does.</strong> Same add-then-commit pattern as
+above, this time saving the ignore file itself so it takes effect going
+forward.</p>
 <hr />
 <h3 id="step-2-the-pre-claude-habit-5-minutes">Step 2: The pre-claude
 habit (5 minutes)</h3>
 <p>Before every meaningful Claude edit, commit. Try it now:</p>
 <pre><code>git add -A &amp;&amp; git commit -m &quot;pre-claude: about to refine the pilot rollup memo&quot; --allow-empty</code></pre>
+<p><strong>What this does.</strong> Same <code>git add</code> and
+<code>git commit</code> as Step 1. <code>--allow-empty</code> lets the
+commit go through even though nothing has changed yet, so you can drop a
+marker commit right before Claude touches the file.</p>
 <p>Then ask Claude to make the edit. If you don’t like the result:</p>
 <pre><code>git restore .          # discard working-tree changes
 # or for a single file
 git restore ~/cms-ai-training/pilot-rollup.md</code></pre>
+<p><strong>What this does.</strong> <code>git restore .</code> throws
+away every uncommitted change in the working directory and puts every
+tracked file back to its last commit, as if the edit never happened.
+Naming a single path, like <code>pilot-rollup.md</code>, does the same
+thing to just that file. This only works for changes you haven’t
+committed yet; a bad edit you already committed needs
+<code>git reset</code> instead, covered in Scenario B below.</p>
 <hr />
 <h3 id="step-3-recovery-scenarios-10-minutes">Step 3: Recovery scenarios
 (10 minutes)</h3>
@@ -151,12 +227,21 @@ memory.</em></p>
 <p><strong>Scenario A — Bad edit, not yet committed.</strong> Claude
 rewrote a memo and broke its structure:</p>
 <pre><code>git restore .</code></pre>
+<p><strong>What this does.</strong> Same <code>git restore .</code> as
+Step 2: it reverts every uncommitted change back to the last commit.</p>
 <p>Done.</p>
 <p><strong>Scenario B — Bad commit, already made.</strong> You committed
 Claude’s edit, then realized it’s wrong:</p>
 <pre><code>git reset --soft HEAD~1   # undo commit, keep changes staged for further editing
 git reset --mixed HEAD~1  # undo commit, unstage, keep file changes
 git reset --hard HEAD~1   # destroy commit AND changes — destructive, only when sure</code></pre>
+<p><strong>What this does.</strong> All three step back one commit
+(<code>HEAD~1</code>), undoing the last snapshot, but they differ in
+what happens to your files. <code>--soft</code> keeps the changes
+staged, ready to commit again differently. <code>--mixed</code> unstages
+them but leaves the file contents alone. <code>--hard</code> deletes the
+commit and the file changes together, which is why the comment marks it
+destructive.</p>
 <p>When in doubt: <code>--mixed</code>. <code>--hard</code> is
 irreversible.</p>
 <p><strong>Scenario C — Bad direction, want a known-good earlier
@@ -164,6 +249,12 @@ state.</strong> Claude has been busy for an hour, the commits are messy,
 but somewhere in there is a state you want back:</p>
 <pre><code>git reflog
 git reset --hard HEAD@{5}   # jump back to a known-good earlier state</code></pre>
+<p><strong>What this does.</strong> <code>git reflog</code> lists every
+commit Git still remembers, including ones no longer reachable from any
+branch, each tagged with a number like <code>HEAD@{5}</code>.
+<code>git reset --hard HEAD@{5}</code> jumps back to whichever entry you
+pick and discards everything after it. Use it when the last several
+commits are all wrong and you need a clean point further back.</p>
 <p><code>git reflog</code> is the safety net under the safety net. Any
 commit that existed in the last 90 days, reflog can find — even if you
 <code>reset --hard</code>-ed past it.</p>

@@ -1,6 +1,53 @@
 # Session 1.6: Custom Briefing Tool, Skills, and Structured Data
 
-About 60 minutes. Open a Claude Code session in `~/cms-ai-training` and hand it this guide.
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through Session 1.6 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A senior HHS or CMS policy professional on a personal macOS laptop who has
+   not lived in a terminal day to day. Write peer to peer. Do not explain the learner's own
+   field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/cms-ai-training`, the working directory you set up in
+Session 1.1.
 
 Posture: **public and synthetic data only.** The briefing tool you build today runs on public sources by design. Don't repurpose it for internal use until you're on the developer laptop.
 
@@ -47,11 +94,15 @@ Behavior:
 Plan the implementation. Don't write code yet. Show me the function structure and the failure modes you're considering.
 ```
 
+This is a planning prompt, not a shell command: it gets Claude to commit to a design for `briefing.py` before either of you writes a line of code, which is the point of plan mode.
+
 *Claude: review the plan with the user. Push back on anything that feels wrong. Approve the plan before writing code.*
 
 ---
 
 ### Step 2: Write v1 (15 minutes)
+
+**Already done?** Run `ls ~/cms-ai-training/tools/briefing.py`. If it prints a filename, you already have a v1. Skip to Step 3.
 
 Approve plan mode and let Claude write the script. Save to `~/cms-ai-training/tools/briefing.py`.
 
@@ -62,6 +113,8 @@ cd ~/cms-ai-training
 git add -A && git commit -m "pre-claude: building briefing.py"
 python3 tools/briefing.py "wearable cardiac monitors"
 ```
+
+**What this does.** The `cd` and `git commit` are the same working-directory and pre-Claude-safety-commit patterns from Sessions 1.3 and 1.4, nothing new here. `python3 tools/briefing.py` runs the script Claude just wrote, and `python3` always needs a path to the script it's running. Here that path is relative, `tools/briefing.py`, which only resolves because the `cd` above already put your shell inside `~/cms-ai-training`. Give `python3` a full path instead, for example `python3 ~/cms-ai-training/tools/briefing.py`, and it runs that same script no matter what directory your shell is sitting in.
 
 Open the resulting `.docx`. Two passes:
 
@@ -74,12 +127,16 @@ Two iterations is plenty for v1. Don't try to make it perfect. Make it useful.
 
 ### Step 3: Add a `--json-out` mode (5 minutes)
 
+**Already done?** Run `grep -q json-out ~/cms-ai-training/tools/briefing.py && echo yes`. If it prints `yes`, `--json-out` is already wired up. Skip to Step 4.
+
 Modify `briefing.py` so that with `--json-out path.json` it also dumps the structured data (NCDs found, LCDs found, FR notices found, posture-summary fields) to a JSON file. This is the bridge to Session 1.8 — automation needs structured data, not just a `.docx`.
 
 ```
 python3 tools/briefing.py "wearable cardiac monitors" --json-out /tmp/briefing.json
 cat /tmp/briefing.json | python3 -m json.tool | head -30
 ```
+
+**What this does.** The `--json-out` flag tells `briefing.py` to also write the structured data it gathered to a file, on top of the `.docx` it already produces. `cat` prints that JSON file, `python3 -m json.tool` reformats it so it's readable, and `head -30` shows just the first 30 lines instead of dumping the whole thing.
 
 ---
 
@@ -90,6 +147,8 @@ git add tools/briefing.py
 git commit -m "Add briefing.py — leadership briefing generator on public sources"
 ```
 
+**What this does.** Same git add-and-commit pattern as Session 1.4, this time locking in the finished v1 of `briefing.py`.
+
 This is the artifact. the user now has a real tool, in a real Git repo, that produces a real `.docx` briefing on real public Medicare policy. The capstone is just a hardened version of this.
 
 ---
@@ -99,6 +158,8 @@ This is the artifact. the user now has a real tool, in a real Git repo, that pro
 *Claude: skills are how the user bakes recurring workflows directly into Claude. The briefing.py is "I built a CLI tool with Claude's help." A skill is "I taught Claude a new verb."*
 
 A skill lives at `~/.claude/skills/<name>/SKILL.md`. Frontmatter names the skill, describes when to invoke it, lists trigger phrases. The body is the workflow Claude executes when the skill loads.
+
+**Already done?** Run `ls ~/.claude/skills/cms-briefing/SKILL.md`. If it exists, this skill is already built. Skip to Assignment 4.
 
 Build one for the briefing flow. Have Claude write `~/.claude/skills/cms-briefing/SKILL.md`:
 
@@ -140,6 +201,8 @@ Try it on the JSON `briefing.py` produced above:
 ```
 Read /tmp/briefing.json. Describe each top-level field. Then write Python that prints: number of NCDs found, number of LCDs found, distribution of FR notice statuses (proposed / final / withdrawn), and most recent NCD effective date.
 ```
+
+That prompt runs the whole loop end to end: Claude reads the file, explains what each field means, and hands back Python you can rerun the next time `briefing.py` produces new data.
 
 ---
 

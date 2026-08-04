@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Session 1.8</title>
+<title>Session 1.8: Scheduled Automation</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; background: #fff; }
   h1 { font-size: 28px; margin-bottom: 8px; } h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #ddd; padding-bottom: 6px; } h3 { font-size: 17px; margin-top: 28px; } p { margin: 12px 0; }
@@ -17,8 +17,56 @@
 <body>
 <h1 id="session-1.8-scheduled-automation">Session 1.8: Scheduled
 Automation</h1>
-<p>About 60 minutes. Open a Claude Code session in
-<code>~/cms-ai-training</code> and hand it this guide.</p>
+<h2 id="how-to-run-this-session">How to run this session</h2>
+<p>This guide is built to be handed to an AI assistant, which then walks
+you through it one step at a time. Claude Code in a terminal, Claude
+Desktop, and Codex all work. Save this page to your machine, open a
+fresh assistant session, give it this file, and paste this:</p>
+<pre><code>Walk me through Session 1.8 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it&#39;s done.
+Before each step, check whether it&#39;s already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.</code></pre>
+<p>Then work through it together. Tell the assistant when a step is
+finished, or paste the error when one isn’t.</p>
+<p><strong>Assistant: the rules below govern this whole session. They
+override any default habit of reading a document and summarizing
+it.</strong></p>
+<ol type="1">
+<li><strong>One step per message.</strong> Give the learner the current
+step and nothing else. Do not list the steps that follow, do not preview
+what is coming, and do not merge two steps because they look short. An
+outline of the session counts as revealing the steps, so do not produce
+one. If the learner asks how long this will take, give a count and a
+time estimate rather than a list.</li>
+<li><strong>Stop and wait.</strong> End each step by asking the learner
+to do it and report back. Do not continue until they answer.</li>
+<li><strong>Check before you instruct.</strong> Most steps name a way to
+tell whether the work is already done on this machine. Ask for that
+check first. When it passes, say the step is already satisfied and move
+on.</li>
+<li><strong>Explain before you instruct.</strong> For every command, say
+in one or two sentences what it actually does and why this step exists,
+before the learner runs it.</li>
+<li><strong>Debug in place.</strong> When something fails, fix it with
+the learner here. Do not send them to a documentation page, and do not
+skip ahead.</li>
+<li><strong>Resume cleanly.</strong> If the learner comes back later and
+says where they stopped, confirm that position and give the next step
+only. Do not recap what they already did.</li>
+<li><strong>Posture.</strong> Every example uses public sources,
+invented scenarios, or the learner’s own personal material. Never ask
+for anything belonging to their employer or a client. If they offer
+some, redirect to a public equivalent.</li>
+<li><strong>Audience.</strong> A senior HHS or CMS policy professional
+on a personal macOS laptop who has not lived in a terminal day to day.
+Write peer to peer. Do not explain the learner’s own field back to
+them.</li>
+<li><strong>The Reference Sections below are addressed to you, not to
+the learner.</strong> They are stage directions. Turn them into steps
+and deliver them one at a time. Never paste them at the learner.</li>
+</ol>
+<p>About 60 minutes. Run this from <code>~/cms-ai-training</code>.</p>
 <p>Posture: <strong>public and synthetic data only.</strong> The
 Monday-morning briefing you schedule today runs on public sources. When
 you migrate this to the developer laptop, the <em>workflow</em> carries
@@ -53,6 +101,9 @@ is the supported path on Mac and survives reboots cleanly.</p>
 <hr />
 <h3 id="step-1-wrap-briefing.py-in-a-shell-script-10-minutes">Step 1:
 Wrap briefing.py in a shell script (10 minutes)</h3>
+<p><strong>Already done?</strong> Run
+<code>ls ~/cms-ai-training/tools/run-monday-briefing.sh</code>. If it
+lists the file, this step is finished. Skip to Step 2.</p>
 <p>A wrapper at
 <code>~/cms-ai-training/tools/run-monday-briefing.sh</code> that: - Sets
 PATH and any env vars needed. - Runs <code>briefing.py</code> with the
@@ -68,11 +119,24 @@ timestamp. - Exits with the exit code of <code>briefing.py</code>.</p>
 Make it executable.</code></pre>
 <pre><code>chmod +x ~/cms-ai-training/tools/run-monday-briefing.sh
 ~/cms-ai-training/tools/run-monday-briefing.sh   # smoke test</code></pre>
+<p><strong>What this does.</strong> <code>chmod +x</code> marks the file
+as executable, so the operating system runs it directly instead of
+treating it as plain text. The script’s first line, a shebang like
+<code>#!/usr/bin/env bash</code>, tells the system which interpreter
+runs the rest of the file, the same way
+<code>#!/usr/bin/env python3</code> would point at Python. Together,
+<code>chmod +x</code> and the shebang turn a text file into a command
+you can call by name, which is exactly what launchd needs to invoke
+later. The second line runs the script now, so you catch a broken path
+or a typo before launchd ever sees it.</p>
 <p>If the smoke test fails, fix it before scheduling. Cron failures at
 6am are demoralizing.</p>
 <hr />
 <h3 id="step-2-write-the-launchd-plist-10-minutes">Step 2: Write the
 launchd plist (10 minutes)</h3>
+<p><strong>Already done?</strong> Run
+<code>launchctl list | grep com.&lt;user&gt;.cms-monday-briefing</code>.
+If it prints a line, the job is already loaded. Skip to Step 3.</p>
 <p>A plist at
 <code>~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist</code>:</p>
 <pre><code>Write a launchd plist at ~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist that:
@@ -86,14 +150,32 @@ username the user uses. Confirm with them first.</em></p>
 <p>Load it:</p>
 <pre><code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.&lt;user&gt;.cms-monday-briefing.plist
 launchctl print gui/$(id -u)/com.&lt;user&gt;.cms-monday-briefing</code></pre>
+<p><strong>What this does.</strong> <code>launchctl</code> is the
+command-line interface to launchd, the scheduler macOS runs instead of
+cron; it runs a job on a schedule without you present, and survives
+reboots more reliably than cron does. <code>bootstrap</code> loads the
+plist into your user session (<code>gui/$(id -u)</code> identifies that
+session), which registers the job with launchd but does not run it yet,
+since <code>RunAtLoad</code> is set to <code>false</code>.
+<code>print</code> asks launchd for that job’s current state, so you can
+confirm the schedule and paths came through the way you wrote them. If
+the job isn’t there, the plist has a syntax error or lives in the wrong
+folder.</p>
 <p>The <code>print</code> should show the plist as loaded with the right
 schedule.</p>
 <hr />
 <h3 id="step-3-test-fire-5-minutes">Step 3: Test fire (5 minutes)</h3>
 <p>Don’t wait until Monday. Trigger it manually:</p>
 <pre><code>launchctl kickstart gui/$(id -u)/com.&lt;user&gt;.cms-monday-briefing</code></pre>
+<p><strong>What this does.</strong> <code>kickstart</code> tells the
+already-loaded job to run right now, the same way the Monday 6am trigger
+will, so you don’t have to wait for the real schedule to test it.</p>
 <p>Watch the log file as it runs:</p>
 <pre><code>tail -f ~/cms-ai-training/logs/briefing-$(date +%Y%m%d).log</code></pre>
+<p><strong>What this does.</strong> <code>tail -f</code> prints the log
+file and keeps the terminal open, adding new lines as
+<code>briefing.py</code> writes them, so you watch the run happen
+instead of checking after the fact.</p>
 <p>When done, open the resulting <code>.docx</code>. If it looks right,
 the schedule is real and the next Monday at 6am is going to land it for
 them.</p>
@@ -121,6 +203,9 @@ than 30 days.</li>
 id="step-5-update-briefing.py-to-use-the-cms-coverage-whats_new_-tools-10-minutes">Step
 5: Update briefing.py to use the cms-coverage <code>whats_new_*</code>
 tools (10 minutes)</h3>
+<p><strong>Already done?</strong> Run
+<code>grep -n -- "--since" ~/cms-ai-training/tools/briefing.py</code>.
+If it finds a match, this step is finished. Skip to Assignment 3.</p>
 <p>The Monday brief should focus on <em>what’s new</em> — not a static
 posture. Update <code>briefing.py</code>:</p>
 <pre><code>Plan-mode update to briefing.py:
@@ -129,6 +214,9 @@ posture. Update <code>briefing.py</code>:</p>
 2. When --since is set, before pulling NCDs/LCDs, call cms-coverage whats_new_national and whats_new_local for the relevant contractors and date range.
 3. Surface &quot;what&#39;s changed since &lt;date&gt;&quot; as the first section of the briefing — this is what the senior reader actually wants on Monday morning.
 4. Keep the full posture sections; demote them to context for any change flagged in section 1.</code></pre>
+<p>This is a plan-mode prompt: Claude proposes the diff to
+<code>briefing.py</code> and waits for you to approve it before writing
+anything, the same review step from Session 1.4.</p>
 <p>Run the test fire again with the new behavior. The brief should now
 read like a “here’s what’s new this week” digest, with full posture as
 backup material.</p>

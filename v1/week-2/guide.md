@@ -1,11 +1,52 @@
 # Session 1.2: Document Round-Trip
 
-This is your Session 1.2 guide. About 60 minutes. Open a Claude Code session in `~/cms-ai-training` and hand it this file:
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
 
 ```
-Read the file at /Users/<you>/cms-ai-training/week-2-guide.md (or wherever you saved it) and walk me through Session 1.2.
-I've completed Session 1.1 and the POLICY-personal-laptop.md acknowledgment is in place.
+Walk me through Session 1.2 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
 ```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A senior HHS or CMS policy professional on a personal macOS laptop who has
+   not lived in a terminal day to day. Write peer to peer. Do not explain the learner's own
+   field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
+About 60 minutes. Run this from `~/cms-ai-training`, the working directory you made in Session 1.1.
 
 Posture reminder: **public and synthetic data only.** Every example below uses published Medicare policy or explicitly hypothetical scenarios. Don't substitute internal CMS material in any prompt, even in your head.
 
@@ -45,11 +86,16 @@ Pick three public Medicare policy topics that interest them — cardiovascular, 
 
 ### Step 1: Install the toolkit (5 minutes)
 
+**Already done?** Run `pandoc --version`. If it prints a version number, this step is
+finished. Skip to Step 2.
+
 If Homebrew isn't installed yet:
 
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
+
+**What this does.** Same Homebrew installer as Session 1.1.
 
 Then:
 
@@ -58,6 +104,10 @@ brew install pandoc
 pip3 install --user markitdown marker-pdf python-docx
 ```
 
+**What this does.** `brew install pandoc` installs the pandoc binary. `pip3 install --user`
+installs markitdown, marker-pdf, and python-docx into your own user directory instead of a
+system one, so there's no permission fight with macOS.
+
 Verify:
 
 ```
@@ -65,6 +115,9 @@ pandoc --version | head -1
 markitdown --help | head -5
 marker_single --help | head -5
 ```
+
+**What this does.** Each command prints version or help text if the tool installed
+correctly. `head` trims the output to a line or two so you're not scrolling.
 
 *Claude: if `marker_single` isn't on PATH, it's likely at `~/Library/Python/3.11/bin/marker_single` or similar — add that bin dir to PATH in `~/.zshrc`. Don't dwell; this is plumbing.*
 
@@ -79,6 +132,9 @@ What each tool does:
 
 ### Step 2: Pull a public NCD as the source material (10 minutes)
 
+**Already done?** Run `ls ~/cms-ai-training/source-ncd.md`. If it lists the file, this step
+is finished. Skip to Step 3.
+
 In Claude:
 
 ```
@@ -92,6 +148,9 @@ When the file lands, read it together briefly. The point is to confirm: this is 
 ---
 
 ### Step 3: Draft a hypothetical synthesis memo (15 minutes)
+
+**Already done?** Run `ls ~/cms-ai-training/memo-draft.md`. If it lists the file, this step
+is finished. Skip to Step 4.
 
 Now the round-trip. In Claude:
 
@@ -110,6 +169,9 @@ Structure:
 Tone: dry, factual, leadership-ready. No marketing language. Times-New-Roman feel even in markdown.
 ```
 
+This prompt is the round trip itself: the source NCD text goes in, a leadership-ready memo
+comes out, the same conversion the real laptop will run on real material.
+
 *Claude: review the draft together. Two passes: first the user reads it, says what's wrong with it (probably "too long," "wrong emphasis," "missing context"). Then ask Claude to revise based on those notes. This is the loop that produces good policy writing — first cut, critique, second cut. Make them do the critique step out loud.*
 
 The hypothetical-exercise footer is non-negotiable. It's what makes this a public/synthetic artifact rather than something that could be mistaken for a real internal memo.
@@ -118,10 +180,22 @@ The hypothetical-exercise footer is non-negotiable. It's what makes this a publi
 
 ### Step 4: Convert to Word with formatting preserved (5 minutes)
 
+**Already done?** Run `ls ~/cms-ai-training/memo.docx`. If it lists the file, this step is
+finished. Skip to Step 5.
+
 ```
 pandoc ~/cms-ai-training/memo-draft.md -o ~/cms-ai-training/memo.docx
 open ~/cms-ai-training/memo.docx
 ```
+
+**What this does.** `pandoc` reads the structure of your markdown file, headings, lists, and
+paragraph breaks, and rebuilds it as a native Word document, the same universal-converter
+job it can do between markdown, Word, HTML, LaTeX, and more. `-o` sets the output file, and
+pandoc infers the target format from that file's extension, so `-o memo.docx` alone is what
+tells it to produce Word rather than something else. `open` launches the result in whatever
+app macOS has set as the default for `.docx`, typically Word. This is the round-trip
+pattern in one command: plain text you and Claude edited together comes out the other side
+as a formatted document a senior leader could open and read.
 
 It opens in Word (or Pages, or LibreOffice). It's a real `.docx` the user could send. Headings are real headings. Lists are real lists. The text the user edited as plain markdown is now a Word document with structure preserved.
 
@@ -132,6 +206,10 @@ pandoc ~/cms-ai-training/memo-draft.md \
   --reference-doc=~/cms-ai-training/templates/memo-template.docx \
   -o ~/cms-ai-training/memo.docx
 ```
+
+**What this does.** `--reference-doc` points pandoc at a `.docx` file to copy formatting
+from, fonts, margins, heading styles, so every future memo comes out already looking like a
+CMS document instead of pandoc's plain default.
 
 *Claude: if the user doesn't have a memo template yet, build one with them: open Word, set Times New Roman 12pt body, 1" margins, save as `~/cms-ai-training/templates/memo-template.docx`. Five minutes. From here, every memo gets that look automatically.*
 
@@ -144,6 +222,10 @@ A colleague sends them a public draft for review (still public — published con
 ```
 markitdown ~/Downloads/public-comment.docx > /tmp/comment.md
 ```
+
+**What this does.** `markitdown` converts the incoming `.docx` to markdown, and `>`
+redirects that output into a new file instead of printing it to the screen, the convert-in
+half of the same round trip pandoc just did in reverse.
 
 Then in Claude:
 
@@ -160,6 +242,9 @@ The point: the user stops treating `.docx` as a black box. It's a markdown file 
 ```
 marker_single <path-to-public-pdf> --output_dir /tmp/marker-out
 ```
+
+**What this does.** `marker_single` runs its ML pipeline against the PDF and writes the
+result into `--output_dir` as markdown plus any extracted images.
 
 The output preserves tables as actual markdown tables — which `markitdown` would flatten. Rule of thumb: PDF with structured tables → `marker_single`. Plain text PDF or Word doc → `markitdown`.
 

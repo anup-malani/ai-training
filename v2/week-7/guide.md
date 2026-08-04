@@ -6,14 +6,54 @@ techniques: [C16-output-critique, C10-skills, C6-sub-agents, C11-struct-data, C1
 
 # Session 2.7: Make Claude sound like you, and not lie to you
 
+## How to run this session
+
+This guide is built to be handed to an AI assistant, which then walks you through it one
+step at a time. Claude Code in a terminal, Claude Desktop, and Codex all work. Save this
+page to your machine, open a fresh assistant session, give it this file, and paste this:
+
+```
+Walk me through Session 2.7 one step at a time.
+Give me only the current step. Stop after each step and wait for me to say it's done.
+Before each step, check whether it's already done on this machine, and skip it if it is.
+Tell me what each command does before I run it.
+Start at the beginning.
+```
+
+Then work through it together. Tell the assistant when a step is finished, or paste the
+error when one isn't.
+
+**Assistant: the rules below govern this whole session. They override any default habit of
+reading a document and summarizing it.**
+
+1. **One step per message.** Give the learner the current step and nothing else. Do not
+   list the steps that follow, do not preview what is coming, and do not merge two steps
+   because they look short. An outline of the session counts as revealing the steps, so
+   do not produce one. If the learner asks how long this will take, give a count and a
+   time estimate rather than a list.
+2. **Stop and wait.** End each step by asking the learner to do it and report back. Do not
+   continue until they answer.
+3. **Check before you instruct.** Most steps name a way to tell whether the work is
+   already done on this machine. Ask for that check first. When it passes, say the step is
+   already satisfied and move on.
+4. **Explain before you instruct.** For every command, say in one or two sentences what it
+   actually does and why this step exists, before the learner runs it.
+5. **Debug in place.** When something fails, fix it with the learner here. Do not send them
+   to a documentation page, and do not skip ahead.
+6. **Resume cleanly.** If the learner comes back later and says where they stopped, confirm
+   that position and give the next step only. Do not recap what they already did.
+7. **Posture.** Every example uses public sources, invented scenarios, or the learner's own
+   personal material. Never ask for anything belonging to their employer or a client. If
+   they offer some, redirect to a public equivalent.
+8. **Audience.** A capable professional on macOS who has not lived in a terminal day to
+   day. Write peer to peer. Do not explain the learner's own field back to them.
+9. **The Reference Sections below are addressed to you, not to the learner.** They are
+   stage directions. Turn them into steps and deliver them one at a time. Never paste them
+   at the learner.
+
 About 75 minutes. This is the longest session so far — two practice tasks instead of one, because the two AI fault lines (voice and hallucination) deserve direct treatment.
 
-Open a Claude Code session in `~/ai-training` and hand it this guide:
-
-```
-Read the file at /Users/<you>/ai-training/week-7-guide.md (or wherever you saved it) and walk me through Session 2.7.
-I've completed Sessions 2.1 through 2.6.
-```
+Run this from `~/ai-training`, the working directory you made in Session 2.1.
 
 Posture: **public, synthetic, or personal data only.** The voice samples you provide are *your own writing* — that's personal, not internal-work. If your only writing samples are work-product on a work account, pick something else (a personal blog, your old college papers, a draft you'd be comfortable forwarding to a stranger).
 
@@ -53,6 +93,9 @@ This session is mid-curriculum, not earlier, because the voice-check loop needs 
 
 ## Step 1: Gather your voice samples (10 minutes — do before opening Claude)
 
+**Already done?** Run `ls ~/ai-training/voice-samples`. If it already holds 5 or more
+files, skip ahead to Step 2.
+
 Before the session, gather 5–10 samples of your own writing. They should be:
 
 - Recent (last 2 years).
@@ -66,6 +109,9 @@ Save each as a separate file in `~/ai-training/voice-samples/`:
 mkdir -p ~/ai-training/voice-samples
 ```
 
+**What this does.** Same `mkdir -p` pattern as Session 2.1: creates the folder and does
+nothing if it's already there.
+
 One sample per file. Naming convention: `<genre>-<date>-<short-slug>.md`. Example: `email-2025-09-shay-intro.md`, `op-ed-2024-11-fomc.md`, `tweet-2025-12-nber-thread.md`.
 
 5 samples is the floor. 10 is comfortable. More than 15 is diminishing returns at the profile-building stage.
@@ -74,12 +120,14 @@ One sample per file. Naming convention: `<genre>-<date>-<short-slug>.md`. Exampl
 
 ## Step 2: Hand Claude this guide
 
-From inside `~/ai-training`, start `claude` and paste:
+Step 1 was yours. The rest runs through Claude. If you haven't handed it this guide yet, follow "How to run this session" at the top. From inside `~/ai-training`, start `claude`, give it this file, and add one line so it knows where you are:
 
 ```
-Read the file at /Users/<you>/ai-training/week-7-guide.md (or wherever you saved it) and walk me through the Reference Sections.
 I've gathered <N> voice samples in voice-samples/.
 ```
+
+This second handoff tells Claude your samples are ready, so it moves straight to
+building the profile instead of re-covering Step 1.
 
 Claude takes over.
 
@@ -109,6 +157,8 @@ Claude takes over.
 
 ## Step A1 — Build voice-profile.md (15 minutes)
 
+**Already done?** Run `ls ~/ai-training/voice-profile.md`. If it exists, skip to Step A2.
+
 In Claude:
 
 ```
@@ -131,6 +181,9 @@ phrase as evidence. Save to ~/ai-training/voice-profile.md.
 Then read the profile back to me, section by section.
 ```
 
+This is the prompt that does the real analysis: Claude reads your samples directly and
+pulls out patterns, rather than describing your voice in the abstract.
+
 *Claude: this is the most important file in the voice half. Be specific. "The writer is concise" is useless; "average sentence is 14–18 words; rarely above 25; the writer breaks long sentences with em-dashes rather than semicolons" is useful. Every finding has a sample quote.*
 
 *Read the profile back to the user. They will catch generalizations that don't match. Push back when they do — sometimes the profile sees a pattern the user doesn't notice. Settle disputes by checking more samples.*
@@ -140,6 +193,12 @@ The profile is durable. It changes when the user's writing changes (new genres, 
 ---
 
 ## Step A2 — Build the `/voice-check` slash command (10 minutes)
+
+**Already done?** Run `ls ~/ai-training/.claude/commands/voice-check.md`. If it exists,
+skip to Step A3.
+
+This file becomes the `/voice-check` command; the path you type after the command name
+fills in `$ARGUMENTS`.
 
 Create `~/ai-training/.claude/commands/voice-check.md`:
 
@@ -176,6 +235,8 @@ Pick the candidate draft. The 2.3 memo is the obvious choice.
 /voice-check ~/ai-training/memos/<slug>/drafts/v3-final.md
 ```
 
+**What this does.** This runs the custom slash command built a moment ago. Claude reads the file at the path given, compares it against `voice-profile.md`, and returns a list of places the draft drifts away from how the user actually writes. Nothing is changed on disk yet; this pass only reports.
+
 Read the flags together. Most should be plausible. Some won't be — let the user judge. Have Claude apply the user-accepted flags as a revision:
 
 ```
@@ -190,6 +251,11 @@ Read v4 against v3. The differences should be small but real — half a dozen se
 # Half B — Hallucination
 
 ## Step B1 — Build the `/fact-check-debate` slash command (15 minutes)
+
+**Already done?** Run `ls ~/ai-training/.claude/commands/fact-check-debate.md`. If it
+exists, skip to Step B2.
+
+Same `$ARGUMENTS` pattern as `/voice-check` above.
 
 Create `~/ai-training/.claude/commands/fact-check-debate.md`:
 
@@ -237,6 +303,8 @@ Now run the fact-check on v4 (the voice-revised memo):
 ```
 /fact-check-debate ~/ai-training/memos/<slug>/drafts/v4-voiced.md
 ```
+
+**What this does.** This fires the second custom slash command. It sends the draft to two sub-agents that check the same claims independently and are told to disagree openly. Where they agree a claim is wrong, that is a real problem. Where they disagree, that disagreement is the uncertainty signal worth the user's attention.
 
 The output should be a `v4-voiced-fact-check.md` with three sections (clean, agreed, disputed).
 
